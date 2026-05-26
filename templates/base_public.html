@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AgriCoop - Coopérative Agricole{% endblock %}</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Public -->
+    <link rel="stylesheet" href="{% static 'css/public.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation publique -->
+    <nav class="navbar-public">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <span>AgriCoop</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="{% url 'coop:accueil_public' %}" class="{% if request.resolver_match.url_name == 'accueil_public' %}active{% endif %}">Accueil</a></li>
+                <li><a href="{% url 'coop:produits_public' %}" class="{% if request.resolver_match.url_name == 'produits_public' %}active{% endif %}">Catalogue</a></li>
+                <li><a href="#">À propos</a></li>
+                <li><a href="{% url 'coop:inscription_public' %}" class="{% if request.resolver_match.url_name == 'inscription_public' %}active{% endif %}">Devenir membre</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="{% url 'accounts:connexion' %}" class="btn-outline">Espace membre</a>
+            </div>
+            <div class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Messages flash -->
+    {% if messages %}
+    <div class="container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Contenu principal -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer public -->
+    <footer class="footer-public">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3>AgriCoop</h3>
+                    <p>Ensemble, cultivons l'avenir.</p>
+                </div>
+                <div>
+                    <h4>Liens rapides</h4>
+                    <ul>
+                        <li><a href="{% url 'coop:accueil_public' %}">Accueil</a></li>
+                        <li><a href="{% url 'coop:produits_public' %}">Nos produits</a></li>
+                        <li><a href="{% url 'coop:inscription_public' %}">Devenir membre</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-phone"></i> +226 56 90 08 86</p>
+                    <p><i class="fas fa-envelope"></i> contact@agri coop.bf</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; {% now "Y" %} AgriCoop - Tous droits réservés</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="{% static 'js/public.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

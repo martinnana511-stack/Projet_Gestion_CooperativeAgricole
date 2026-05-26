@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle cotisation - AgriCoop{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cotisation-container {
+        max-width: 550px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .cotisation-title {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+    .cotisation-title h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 6px;
+    }
+    .cotisation-title p {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    .form-group {
+        margin-bottom: 22px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #1a1a2e;
+    }
+    .form-group label .required {
+        color: #dc3545;
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        font-family: inherit;
+        background: white;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #2c7a4d;
+        box-shadow: 0 0 0 3px rgba(44, 122, 77, 0.1);
+    }
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        cursor: pointer;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    .help-text {
+        font-size: 0.7rem;
+        color: #6c757d;
+        margin-top: 6px;
+        display: block;
+    }
+    .alert-info {
+        background: #dbeafe;
+        padding: 14px 16px;
+        border-radius: 10px;
+        margin-bottom: 24px;
+        font-size: 0.8rem;
+        border-left: 4px solid #17a2b8;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .alert-info i {
+        color: #17a2b8;
+        font-size: 1rem;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid #e9ecef;
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1.5px solid #e9ecef;
+        padding: 10px 24px;
+        border-radius: 30px;
+        text-decoration: none;
+        color: #6c757d;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-outline:hover {
+        border-color: #2c7a4d;
+        color: #2c7a4d;
+    }
+    .btn-primary {
+        background: #2c7a4d;
+        color: white;
+        padding: 10px 28px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-primary:hover {
+        background: #1e5a38;
+        transform: translateY(-1px);
+    }
+    @media (max-width: 480px) {
+        .cotisation-container {
+            margin: 16px;
+            padding: 24px;
+        }
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        .form-actions {
+            flex-direction: column;
+        }
+        .btn-outline, .btn-primary {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_title %}Nouvelle cotisation{% endblock %}
+{% block page_subtitle %}Enregistrez le paiement d'un membre{% endblock %}
+
+{% block content %}
+<div class="cotisation-container">
+    <div class="cotisation-title">
+        <h2>Enregistrer une cotisation</h2>
+        <p>Saisissez les informations de paiement</p>
+    </div>
+
+    <div class="alert-info">
+        <i class="fas fa-info-circle"></i>
+        <span>La transaction financière sera automatiquement enregistrée dans le grand livre de caisse.</span>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Membre <span class="required">*</span></label>
+            <select name="membre_id" class="form-control" required>
+                <option value="">Sélectionner un membre</option>
+                {% for membre in membres %}
+                <option value="{{ membre.id }}">{{ membre.nom }} {{ membre.prenom }} - {{ membre.telephone }}</option>
+                {% endfor %}
+            </select>
+            <span class="help-text">Choisissez le membre qui paie sa cotisation</span>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Période <span class="required">*</span></label>
+                <input type="text" name="periode" class="form-control" placeholder="Ex: Janvier 2024" required>
+                <span class="help-text">Mois et année de la cotisation</span>
+            </div>
+            
+            <div class="form-group">
+                <label>Montant (FCFA) <span class="required">*</span></label>
+                <input type="number" name="montant" class="form-control" step="1000" min="1000" placeholder="Ex: 10000" required>
+                <span class="help-text">Minimum 1 000 FCFA</span>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Mode de paiement</label>
+                <select name="mode_paiement" class="form-control">
+                    <option value="Espèce">💵 Espèce</option>
+                    <option value="Mobile Money">📱 Mobile Money</option>
+                    <option value="Virement">🏦 Virement bancaire</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Date de paiement</label>
+                <input type="date" name="date_paiement" class="form-control" value="{% now 'Y-m-d' %}" required>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{% url 'coop:liste_cotisations' %}" class="btn-outline">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

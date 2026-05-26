@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Gestionnaire - AgriCoop{% endblock %}
+
+{% block page_title %}Gestion des stocks{% endblock %}
+{% block page_subtitle %}Suivi des entrées/sorties et alertes{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-boxes"></i></div>
+        <div class="stat-value">{{ alertes_stock|length }}</div>
+        <div class="stat-label">Produits en alerte</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-exchange-alt"></i></div>
+        <div class="stat-value">{{ mouvements_recents|length }}</div>
+        <div class="stat-label">Mouvements récents</div>
+    </div>
+</div>
+
+<!-- Alertes stock -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-exclamation-triangle"></i> Alertes stock</h3>
+        <a href="{% url 'coop:liste_produits' %}">Gérer les produits →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Produit</th><th>Stock disponible</th><th>Seuil d'alerte</th><th>Statut</th></tr></thead>
+            <tbody>
+                {% for a in alertes_stock %}
+                <tr>
+                    <td>{{ a.produit.nom }}</td>
+                    <td>{{ a.disponible|floatformat:0 }} {{ a.produit.unite_mesure }}</td>
+                    <td>{{ a.seuil_alerte|floatformat:0 }}</td>
+                    <td><span class="badge-danger">CRITIQUE</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">Aucune alerte stock</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Derniers mouvements -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-history"></i> Derniers mouvements</h3>
+        <a href="{% url 'coop:liste_mouvements' %}">Voir tout →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th><th>Entrepôt</th></tr></thead>
+            <tbody>
+                {% for m in mouvements_recents %}
+                <tr>
+                    <td>{{ m.date_mouvement|date:"d/m/Y" }}</td>
+                    <td>{{ m.produit.nom }}</td>
+                    <td>{% if m.type_mouvement == 'ENTREE' %}<span class="badge-success">Entrée</span>{% else %}<span class="badge-danger">Sortie</span>{% endif %}</td>
+                    <td>{{ m.quantite|floatformat:0 }} {{ m.produit.unite_mesure }}</td>
+                    <td>{{ m.entrepot.nom|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">Aucun mouvement</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-bolt"></i> Actions rapides</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2">
+            <a href="{% url 'coop:ajouter_mouvement' %}" class="btn btn-primary">Nouveau mouvement</a>
+            <a href="{% url 'coop:ajouter_production' %}" class="btn btn-outline">Enregistrer récolte</a>
+            <a href="{% url 'coop:liste_entrepots' %}" class="btn btn-outline">Gérer entrepôts</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

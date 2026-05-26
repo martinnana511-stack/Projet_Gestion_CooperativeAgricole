@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Rembourser un emprunt - AgriCoop{% endblock %}
+
+{% block page_title %}Remboursement d'emprunt{% endblock %}
+{% block page_subtitle %}{{ emprunt.membre.nom }} {{ emprunt.membre.prenom }} - {{ emprunt.produit.nom }}{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 500px; margin: 0 auto;">
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-body">
+            <p><strong>Membre :</strong> {{ emprunt.membre.nom }} {{ emprunt.membre.prenom }}</p>
+            <p><strong>Produit :</strong> {{ emprunt.produit.nom }} ({{ emprunt.produit.unite_mesure }})</p>
+            <p><strong>Quantité empruntée :</strong> {{ emprunt.quantite|floatformat:0 }}</p>
+            <p><strong>Total dû :</strong> {{ emprunt.total_du|floatformat:0 }} FCFA</p>
+            <p><strong>Déjà remboursé :</strong> {{ emprunt.montant_rembourse|floatformat:0 }} FCFA</p>
+            <p><strong>Reste à payer :</strong> <span class="text-danger fw-bold">{{ reste_a_payer|floatformat:0 }} FCFA</span></p>
+        </div>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Montant remboursé (FCFA) <span class="text-danger">*</span></label>
+            <input type="number" name="montant" class="form-control" step="100" min="1" max="{{ reste_a_payer }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Date de remboursement</label>
+            <input type="date" name="date_remboursement" class="form-control" value="{% now 'Y-m-d' %}" required>
+        </div>
+        
+        <div class="flex gap-2" style="justify-content: flex-end;">
+            <a href="{% url 'coop:liste_emprunts' %}" class="btn btn-outline">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer le remboursement</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dividendes annuels - AgriCoop{% endblock %}
+
+{% block page_title %}Dividendes annuels{% endblock %}
+{% block page_subtitle %}Distribution des bénéfices aux membres cotisants{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-gift"></i></div>
+        <div class="stat-value">{{ total_distribue|floatformat:0 }} FCFA</div>
+        <div class="stat-label">Total distribué</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-users"></i></div>
+        <div class="stat-value">{{ dividendes|length }}</div>
+        <div class="stat-label">Bénéficiaires</div>
+    </div>
+</div>
+
+<!-- Filtre -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-filter"></i> Filtre par exercice</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2">
+            <select id="exerciceFilter" class="form-control" style="width: 200px;">
+                <option value="">Tous les exercices</option>
+                {% for ex in exercices_disponibles %}
+                <option value="{{ ex }}" {% if exercice_selectionne == ex %}selected{% endif %}>{{ ex }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-list-alt"></i> Liste des dividendes</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Exercice</th>
+                    <th>Membre</th>
+                    <th>Capital détenu (cotisations)</th>
+                    <th>Dividende distribué</th>
+                    <th>Date de distribution</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dividende in dividendes %}
+                <tr>
+                    <td>{{ dividende.exercice }}</small></td>
+                    <td><strong>{{ dividende.membre.nom }} {{ dividende.membre.prenom }}</strong></small></td>
+                    <td>{{ dividende.montant_capital_detenu|floatformat:0 }} FCFA</small></td>
+                    <td class="text-success fw-bold">{{ dividende.montant_dividende|floatformat:0 }} FCFA</small></td>
+                    <td>{{ dividende.date_distribution|date:"d/m/Y" }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">
+                        {% if exercice_selectionne %}
+                            Aucun dividende distribué pour l'exercice {{ exercice_selectionne }}
+                        {% else %}
+                            Aucun dividende distribué
+                        {% endif %}
+                     </small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('exerciceFilter').addEventListener('change', function() {
+        let exercice = this.value;
+        if (exercice) {
+            window.location.href = "{% url 'coop:liste_dividendes' %}?exercice=" + exercice;
+        } else {
+            window.location.href = "{% url 'coop:liste_dividendes' %}";
+        }
+    });
+</script>
+{% endblock %}

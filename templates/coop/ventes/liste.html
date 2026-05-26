@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Ventes groupées - AgriCoop{% endblock %}
+
+{% block page_title %}Ventes groupées{% endblock %}
+{% block page_subtitle %}Gérez les ventes internationales et la répartition des gains{% endblock %}
+
+<!-- Filtre rapide -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-filter"></i> Filtres</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+            <input type="text" id="searchVente" placeholder="Rechercher un acheteur..." class="form-control" style="width: 300px;">
+            <select id="statutFilter" class="form-control" style="width: 150px;">
+                <option value="all">Tous les statuts</option>
+                <option value="BROUILLON">En préparation</option>
+                <option value="REALISE">Réalisées</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-chart-bar"></i> Liste des ventes</h3>
+        {% if user.profil.role == 'GESTIONNAIRE' %}
+        <a href="{% url 'coop:creer_vente' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Nouvelle vente
+        </a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Acheteur</th>
+                    <th>Campagne</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vente in ventes %}
+                <tr>
+                    <td>{{ vente.date_vente|date:"d/m/Y" }}</td>
+                    <td><strong>{{ vente.acheteur }}</strong><br>
+                        {% if vente.telephone_acheteur %}<small>{{ vente.telephone_acheteur }}</small>{% endif %}
+                    </td>
+                    <td>{{ vente.campagne.nom }}</td>
+                    <td>
+                        {% if vente.statut == 'REALISE' %}
+                            <span class="badge-success">Réalisée</span>
+                        {% else %}
+                            <span class="badge-warning">En préparation</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'coop:detail_vente' vente.id %}" class="btn btn-sm btn-outline" title="Détails">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if vente.statut == 'REALISE' %}
+                        <a href="{% url 'coop:facture_vente' vente.id %}" class="btn btn-sm btn-outline" title="Facture" target="_blank">
+                            <i class="fas fa-file-pdf"></i>
+                        </a>
+                        {% endif %}
+                        {% if user.profil.role == 'TRESORIER' and vente.statut == 'BROUILLON' %}
+                        <a href="{% url 'coop:realiser_vente' vente.id %}" class="btn btn-sm btn-success" onclick="return confirm('Valider cette vente et lancer la répartition ?')" title="Réaliser">
+                            <i class="fas fa-check-circle"></i>
+                        </a>
+                        {% endif %}
+                     </td>
+                 </tr>
+                {% empty %}
+                 <tr>
+                    <td colspan="5" class="text-center">Aucune vente groupée enregistrée</td>
+                 </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<script>
+    function filterVentes() {
+        let search = document.getElementById('searchVente').value.toLowerCase();
+        let statut = document.getElementById('statutFilter').value;
+        let rows = document.querySelectorAll('.data-table tbody tr');
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            let rowStatut = row.querySelector('td:nth-child(4) span')?.innerText.trim() === 'Réalisée' ? 'REALISE' : 'BROUILLON';
+            let matchSearch = text.includes(search);
+            let matchStatut = statut === 'all' || rowStatut === statut;
+            row.style.display = (matchSearch && matchStatut) ? '' : 'none';
+        });
+    }
+    document.getElementById('searchVente').addEventListener('keyup', filterVentes);
+    document.getElementById('statutFilter').addEventListener('change', filterVentes);
+</script>
+{% endblock %}

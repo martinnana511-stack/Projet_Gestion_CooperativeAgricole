@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Achats - AgriCoop{% endblock %}
+
+{% block page_title %}Gestion des achats{% endblock %}
+{% block page_subtitle %}Suivez les commandes et leur validation{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-shopping-cart"></i> Liste des achats</h3>
+        {% if user.profil.role == 'GESTIONNAIRE' or user.profil.role == 'DG' %}
+        <a href="{% url 'coop:ajouter_achat' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Nouvel achat
+        </a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                    <th>Fournisseur</th>
+                    <th>Montant total</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for achat in achats %}
+                <tr>
+                    <td>{{ achat.date_achat|date:"d/m/Y" }}</small></td>
+                    <td><strong>{{ achat.produit.nom }}</strong><br>
+                        <small>{{ achat.produit.unite_mesure }}</small>
+                    </small></td>
+                    <td>{{ achat.quantite|floatformat:0 }}</small></td>
+                    <td>{{ achat.fournisseur }}</small></td>
+                    <td class="fw-bold">{{ achat.montant_total|floatformat:0 }} FCFA</small></td>
+                    <td>
+                        {% if achat.statut == 'VALIDE' %}
+                            <span class="badge-success">Validé</span>
+                        {% elif achat.statut == 'ENREGISTRE' %}
+                            <span class="badge-warning">Enregistré</span>
+                        {% else %}
+                            <span class="badge-danger">{{ achat.statut }}</span>
+                        {% endif %}
+                     </small></td>
+                    <td>
+                        <div class="flex gap-1">
+                            <a href="#" class="btn btn-sm btn-outline" title="Détails" onclick="alert('Fonctionnalité à venir')">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if achat.statut == 'ENREGISTRE' and user.profil.role == 'TRESORIER' %}
+                            <a href="{% url 'coop:valider_achat' achat.id %}" class="btn btn-sm btn-success" onclick="return confirm('Valider cet achat et enregistrer la dépense ?')">
+                                <i class="fas fa-check-circle"></i>
+                            </a>
+                            {% endif %}
+                            {% if achat.statut == 'VALIDE' %}
+                            <a href="{% url 'coop:bon_achat' achat.id %}" class="btn btn-sm btn-outline" title="Bon de réception" target="_blank">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                     </small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center">Aucun achat enregistré</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}AgriCoop - Accueil{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>La force du collectif<br>au service des agriculteurs</h1>
+        <p>Rejoignez notre coopérative et bénéficiez de nos services</p>
+        <div class="hero-buttons">
+            <a href="{% url 'coop:produits_public' %}" class="btn-primary">Découvrir nos produits</a>
+            <a href="{% url 'coop:inscription_public' %}" class="btn-outline-light">Devenir membre</a>
+        </div>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>{{ nb_membres|default:"0" }}</h3>
+                <p>Membres actifs</p>
+            </div>
+            <div class="stat-item">
+                <h3>{{ nb_produits|default:"0" }}</h3>
+                <p>Produits disponibles</p>
+            </div>
+            <div class="stat-item">
+                <h3>{{ total_recoltes|default:"0" }} T</h3>
+                <p>Récoltes collectées</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="products-section">
+    <div class="container">
+        <h2>Nos produits</h2>
+        <div class="products-grid">
+            {% for produit in produits_highlight %}
+            <div class="product-card">
+                <i class="fas fa-apple-alt"></i>
+                <h3>{{ produit.nom }}</h3>
+                <p>{{ produit.unite_mesure }}</p>
+            </div>
+            {% empty %}
+            <div class="product-card">
+                <i class="fas fa-seedling"></i>
+                <h3>Arachides</h3>
+                <p>Qualité premium</p>
+            </div>
+            <div class="product-card">
+                <i class="fas fa-seedling"></i>
+                <h3>Sésame</h3>
+                <p>Bio</p>
+            </div>
+            <div class="product-card">
+                <i class="fas fa-seedling"></i>
+                <h3>Cacao</h3>
+                <p>Label équitable</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

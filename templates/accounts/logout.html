@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Déconnexion - CoopAgri{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="form-container text-center fade-in">
+                <div class="mb-4">
+                    <div class="bg-success rounded-circle d-inline-flex p-3 mb-3">
+                        <i class="fas fa-check-circle fa-2x text-white"></i>
+                    </div>
+                    <h3 class="fw-bold">À bientôt !</h3>
+                    <p class="text-muted">Vous avez été déconnecté avec succès.</p>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'accounts:connexion' %}" class="btn btn-primary-custom">
+                        <i class="fas fa-sign-in-alt me-2"></i>Se reconnecter
+                    </a>
+                    <a href="{% url 'coop:accueil_public' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home me-2"></i>Retour à l'accueil
+                    </a>
+                </div>
+
+                <div class="mt-4">
+                    <div class="alert alert-info small mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Pour des raisons de sécurité, fermez votre navigateur si vous êtes sur un ordinateur partagé.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

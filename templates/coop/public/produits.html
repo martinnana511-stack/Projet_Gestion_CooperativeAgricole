@@ -1,0 +1,25 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}Nos produits - AgriCoop{% endblock %}
+
+{% block content %}
+<section class="products-section" style="padding: 60px 0;">
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 40px;">Nos produits</h2>
+        
+        <div class="products-grid">
+            {% for produit in produits %}
+            <div class="product-card">
+                <i class="fas fa-apple-alt"></i>
+                <h3>{{ produit.nom }}</h3>
+                <p>{{ produit.unite_mesure }}</p>
+                <span class="badge">{{ produit.get_type_produit_display }}</span>
+            </div>
+            {% empty %}
+            <p style="text-align: center;">Aucun produit disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

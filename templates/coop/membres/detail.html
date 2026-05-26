@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Détail membre - {{ membre.nom }} {{ membre.prenom }}{% endblock %}
+
+{% block page_title %}Détail du membre{% endblock %}
+{% block page_subtitle %}{{ membre.nom }} {{ membre.prenom }}{% endblock %}
+
+{% block content %}
+<div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <!-- Colonne gauche - Infos générales -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-user"></i> Informations personnelles</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Nom :</strong> {{ membre.nom }} {{ membre.prenom }}</p>
+                <p><strong>Email :</strong> {{ membre.email }}</p>
+                <p><strong>Téléphone :</strong> {{ membre.telephone }}</p>
+                <p><strong>Adresse :</strong> {{ membre.adresse|default:"Non renseignée" }}</p>
+                <p><strong>Date d'adhésion :</strong> {{ membre.date_adhesion|date:"d/m/Y"|default:"-" }}</p>
+                <p><strong>Statut :</strong>
+                    {% if membre.statut == 'VALIDE' %}
+                        <span class="badge-success">Validé</span>
+                    {% elif membre.statut == 'EN_ATTENTE' %}
+                        <span class="badge-warning">En attente</span>
+                    {% else %}
+                        <span class="badge-danger">Rejeté</span>
+                    {% endif %}
+                </p>
+                <p><strong>Dette :</strong> <span class="text-danger fw-bold">{{ dette|floatformat:0 }} FCFA</span></p>
+            </div>
+        </div>
+        
+        <!-- Cotisations -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-hand-holding-usd"></i> Cotisations</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Période</th><th>Montant</th><th>Mode</th></tr></thead>
+                    <tbody>
+                        {% for c in cotisations %}
+                        <tr><td>{{ c.date_paiement|date:"d/m/Y" }}</td><td>{{ c.periode }}</td><td>{{ c.montant|floatformat:0 }} FCFA</td><td>{{ c.mode_paiement }}</td></tr>
+                        {% empty %}<tr><td colspan="4" class="text-center">Aucune cotisation</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Colonne droite - Productions et Emprunts -->
+    <div>
+        <!-- Productions -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-tractor"></i> Productions (récoltes)</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Produit</th><th>Quantité</th><th>Campagne</th></tr></thead>
+                    <tbody>
+                        {% for p in productions %}
+                        <tr><td>{{ p.date_production|date:"d/m/Y" }}</td><td>{{ p.produit.nom }}</td><td>{{ p.quantite|floatformat:0 }} {{ p.produit.unite_mesure }}</td><td>{{ p.campagne.nom }}</td></tr>
+                        {% empty %}<tr><td colspan="4" class="text-center">Aucune production</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Emprunts -->
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-coins"></i> Emprunts</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th>Date</th><th>Produit</th><th>Quantité</th><th>Remboursé</th><th>Reste</th><th>Statut</th></tr></thead>
+                    <tbody>
+                        {% for e in emprunts %}
+                        <tr>
+                            <td>{{ e.date_emprunt|date:"d/m/Y" }}</td>
+                            <td>{{ e.produit.nom }}</td>
+                            <td>{{ e.quantite|floatformat:0 }}</td>
+                            <td>{{ e.montant_rembourse|floatformat:0 }} FCFA</td>
+                            <td class="text-danger">{{ e.reste_a_payer|floatformat:0 }} FCFA</td>
+                            <td>{% if e.statut == 'EN_COURS' %}<span class="badge-warning">En cours</span>{% else %}<span class="badge-success">Remboursé</span>{% endif %}</td>
+                        </tr>
+                        {% empty %}<tr><td colspan="6" class="text-center">Aucun emprunt</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-cog"></i> Actions</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2">
+            <a href="{% url 'coop:liste_membres' %}" class="btn btn-outline">← Retour à la liste</a>
+            {% if user.profil.role == 'DG' and membre.statut == 'EN_ATTENTE' %}
+                <a href="{% url 'coop:valider_candidat' membre.id %}" class="btn btn-success" onclick="return confirm('Valider ce membre ?')">Valider</a>
+                <a href="{% url 'coop:rejeter_candidat' membre.id %}" class="btn btn-danger" onclick="return confirm('Rejeter ce membre ?')">Rejeter</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

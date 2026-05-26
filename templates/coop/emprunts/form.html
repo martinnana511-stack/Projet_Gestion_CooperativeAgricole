@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Octroyer un emprunt - AgriCoop{% endblock %}
+
+{% block page_title %}Octroyer un emprunt{% endblock %}
+{% block page_subtitle %}Attribuez des intrants ou du matériel à un membre{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 500px; margin: 0 auto;">
+    <div class="alert-info" style="margin-bottom: 20px; padding: 12px; background: #dbeafe; border-radius: 8px;">
+        <i class="fas fa-info-circle"></i> Un membre ne peut pas avoir plus de 2 emprunts en cours.
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Membre <span class="text-danger">*</span></label>
+            <select name="membre_id" class="form-control" required>
+                <option value="">Sélectionner un membre</option>
+                {% for membre in membres %}
+                <option value="{{ membre.id }}">{{ membre.nom }} {{ membre.prenom }} - {{ membre.telephone }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Produit <span class="text-danger">*</span></label>
+            <select name="produit_id" class="form-control" required>
+                <option value="">Sélectionner un produit</option>
+                {% for produit in produits %}
+                <option value="{{ produit.id }}">{{ produit.nom }} ({{ produit.unite_mesure }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Quantité <span class="text-danger">*</span></label>
+            <input type="number" name="quantite" class="form-control" step="0.01" min="1" placeholder="Ex: 10" required>
+        </div>
+        
+        <div class="alert-warning" style="margin: 20px 0; padding: 12px; background: #fed7aa; border-radius: 8px;">
+            <i class="fas fa-exclamation-triangle"></i> Le stock sera automatiquement déduit.
+        </div>
+        
+        <div class="flex gap-2" style="justify-content: flex-end;">
+            <a href="{% url 'coop:liste_emprunts' %}" class="btn btn-outline">Annuler</a>
+            <button type="submit" class="btn btn-primary">Octroyer l'emprunt</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 12px; color: #222; }
+        .entete { margin-bottom: 30px; }
+        .entete h1 { font-size: 20px; margin: 0; }
+        .entete p { margin: 2px 0; }
+        .numero-bon { font-size: 13px; font-weight: bold; margin-bottom: 20px; }
+        .bloc-fournisseur { margin-bottom: 20px; }
+        .bloc-fournisseur h3 { font-size: 13px; margin-bottom: 4px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background-color: #1565c0; color: white; padding: 7px; text-align: left; }
+        td { padding: 6px 7px; border-bottom: 1px solid #ddd; }
+        .total-general { font-size: 14px; font-weight: bold; text-align: right;
+                         margin-top: 15px; border-top: 2px solid #222; padding-top: 8px; }
+        .statut { display: inline-block; background: #2e7d32; color: white;
+                  padding: 3px 10px; border-radius: 4px; font-size: 11px; }
+        .pied { margin-top: 40px; font-size: 11px; color: #555; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE COOPÉRATIVE -->
+    <div class="entete">
+        <h1>{{ coop.nom_coop }}</h1>
+        <p>{{ coop.adresse_coop }}</p>
+        <p>Tél : {{ coop.telephone_coop }}</p>
+        {% if coop.email_coop %}<p>Email : {{ coop.email_coop }}</p>{% endif %}
+    </div>
+
+    <!-- NUMÉRO BON -->
+    <div class="numero-bon">
+        BON DE RÉCEPTION N° ACH-{{ achat.id|stringformat:"04d" }}
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        Date : {{ achat.date_achat|date:"d/m/Y" }}
+        &nbsp;&nbsp;
+        <span class="statut">VALIDÉ</span>
+    </div>
+
+    <!-- FOURNISSEUR -->
+    <div class="bloc-fournisseur">
+        <h3>Fournisseur :</h3>
+        <p><strong>{{ achat.fournisseur }}</strong></p>
+        {% if achat.telephone_fournisseur %}
+            <p>Tél : {{ achat.telephone_fournisseur }}</p>
+        {% endif %}
+        {% if achat.numero_facture_fournisseur %}
+            <p>N° Facture fournisseur : {{ achat.numero_facture_fournisseur }}</p>
+        {% endif %}
+    </div>
+
+    <!-- TABLEAU -->
+    <table>
+        <thead>
+            <tr>
+                <th>Produit</th>
+                <th>Type</th>
+                <th>Unité</th>
+                <th>Quantité reçue</th>
+                <th>Prix unitaire (FCFA)</th>
+                <th>Montant total (FCFA)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ achat.produit.nom }}</td>
+                <td>{{ achat.produit.get_type_produit_display }}</td>
+                <td>{{ achat.produit.unite_mesure }}</td>
+                <td>{{ achat.quantite }}</td>
+                <td>{{ achat.prix_unitaire }}</td>
+                <td>{{ achat.montant_total }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- TOTAL -->
+    <div class="total-general">
+        MONTANT TOTAL RÉGLÉ : {{ achat.montant_total }} FCFA
+    </div>
+
+    <!-- ENTREPÔT DE DESTINATION -->
+    {% if achat.entrepot %}
+    <p style="margin-top:15px;">
+        <strong>Entrepôt de destination :</strong> {{ achat.entrepot.nom }} — {{ achat.entrepot.lieu }}
+    </p>
+    {% endif %}
+
+    <!-- PIED DE PAGE -->
+    <div class="pied">
+        Document généré par le système de gestion — {{ coop.nom_coop }}
+    </div>
+
+</body>
+</html>

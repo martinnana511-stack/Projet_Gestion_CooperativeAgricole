@@ -1,0 +1,39 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}Connexion - AgriCoop{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Connexion</h2>
+    <p class="text-muted">Accédez à votre espace membre</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Identifiant</label>
+            {{ form.username }}
+        </div>
+        
+        <div class="form-group">
+            <label>Mot de passe</label>
+            {{ form.password }}
+        </div>
+        
+        {% if form.non_field_errors %}
+        <div class="alert-error">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <button type="submit" class="btn-primary" style="width: 100%;">Se connecter</button>
+    </form>
+    
+    <div class="form-footer">
+        <p>Pas encore membre ? <a href="{% url 'coop:inscription_public' %}">Devenir membre</a></p>
+    </div>
+</div>
+{% endblock %}

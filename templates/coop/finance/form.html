@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle transaction - AgriCoop{% endblock %}
+
+{% block page_title %}Nouvelle transaction{% endblock %}
+{% block page_subtitle %}Enregistrez une recette ou une dépense{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; background: white; border-radius: 10px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+    <form method="post">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem;">Type <span style="color: red;">*</span></label>
+            <select name="type_transaction" style="width: 100%; padding: 12px; border: 1px solid #e9ecef; border-radius: 8px;" required>
+                <option value="RECETTE">💰 Recette (entrée d'argent)</option>
+                <option value="DEPENSE">💸 Dépense (sortie d'argent)</option>
+            </select>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem;">Catégorie <span style="color: red;">*</span></label>
+            <select name="categorie" style="width: 100%; padding: 12px; border: 1px solid #e9ecef; border-radius: 8px;" required>
+                <option value="VENTE_GROUPEE">📦 Vente groupée</option>
+                <option value="COTISATION">👥 Cotisation membre</option>
+                <option value="ACHAT">🛒 Achat intrant/matériel</option>
+                <option value="TRANSPORT">🚚 Transport</option>
+                <option value="SALAIRE">💼 Salaire</option>
+                <option value="ENTRETIEN">🔧 Entretien matériel</option>
+                <option value="AUTRE">📋 Autre</option>
+            </select>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem;">Montant (FCFA) <span style="color: red;">*</span></label>
+            <input type="number" name="montant" step="1" min="1" placeholder="Ex: 10000" style="width: 100%; padding: 12px; border: 1px solid #e9ecef; border-radius: 8px;" required>
+            <small style="font-size: 0.7rem; color: #6c757d; margin-top: 5px; display: block;">Saisir un nombre entier positif (ex: 10000)</small>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem;">Date <span style="color: red;">*</span></label>
+            <input type="date" name="date_transaction" value="{% now 'Y-m-d' %}" style="width: 100%; padding: 12px; border: 1px solid #e9ecef; border-radius: 8px;" required>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem;">Description</label>
+            <textarea name="description" rows="3" style="width: 100%; padding: 12px; border: 1px solid #e9ecef; border-radius: 8px; resize: vertical;" placeholder="Motif de la transaction..."></textarea>
+        </div>
+        
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px;">
+            <a href="{% url 'coop:liste_transactions' %}" style="padding: 10px 20px; border-radius: 8px; border: 1px solid #e9ecef; background: transparent; color: #6c757d; text-decoration: none;">Annuler</a>
+            <button type="submit" style="padding: 10px 20px; border-radius: 8px; border: none; background: #2c7a4d; color: white; cursor: pointer;">Enregistrer</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

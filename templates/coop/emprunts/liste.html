@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Emprunts - AgriCoop{% endblock %}
+
+{% block page_title %}Gestion des emprunts{% endblock %}
+{% block page_subtitle %}Suivez les emprunts d'intrants et matériels accordés aux membres{% endblock %}
+
+{% block content %}
+<!-- Résumé -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-coins"></i></div>
+        <div class="stat-value">{{ emprunts|length }}</div>
+        <div class="stat-label">Emprunts en cours</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-value">{{ total_du|default:"0"|floatformat:0 }} FCFA</div>
+        <div class="stat-label">Montant total dû</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-percent"></i></div>
+        <div class="stat-value">{{ taux_recouvrement|default:"0" }}%</div>
+        <div class="stat-label">Taux de recouvrement</div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+{% if user.profil.role == 'DG' %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-bolt"></i> Actions rapides</h3>
+    </div>
+    <div class="card-body">
+        <a href="{% url 'coop:ajouter_emprunt' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Octroyer un emprunt
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Liste des emprunts -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-list-alt"></i> Liste des emprunts</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="empruntsTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Membre</th>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                    <th>Total dû</th>
+                    <th>Remboursé</th>
+                    <th>Reste</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emprunt in emprunts %}
+                <tr>
+                    <td>{{ emprunt.date_emprunt|date:"d/m/Y" }}</td>
+                    <td><strong>{{ emprunt.membre.nom }} {{ emprunt.membre.prenom }}</strong><br>
+                        <small class="text-muted">{{ emprunt.membre.telephone }}</small>
+                    </td>
+                    <td>{{ emprunt.produit.nom }} ({{ emprunt.produit.unite_mesure }})</small></td>
+                    <td>{{ emprunt.quantite|floatformat:0 }} {% if emprunt.produit.unite_mesure %}{{ emprunt.produit.unite_mesure }}{% endif %}</td>
+                    <td>{{ emprunt.total_du|floatformat:0 }} FCFA</small></td>
+                    <td>{{ emprunt.montant_rembourse|floatformat:0 }} FCFA</small></td>
+                    <td class="text-danger fw-bold">{{ emprunt.reste_a_payer|floatformat:0 }} FCFA</small></td>
+                    <td>
+                        {% if emprunt.statut == 'EN_COURS' %}
+                            <span class="badge-warning">En cours</span>
+                        {% elif emprunt.statut == 'REMBOURSE' %}
+                            <span class="badge-success">Remboursé</span>
+                        {% else %}
+                            <span class="badge-danger">En retard</span>
+                        {% endif %}
+                     </small></td>
+                    <td>
+                        {% if emprunt.statut != 'REMBOURSE' and user.profil.role == 'TRESORIER' %}
+                        <a href="{% url 'coop:rembourser_emprunt' emprunt.id %}" class="btn btn-sm btn-success" title="Remboursement">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </a>
+                        {% endif %}
+                     </small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center">Aucun emprunt enregistré</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-filter"></i> Filtres</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+            <input type="text" id="searchEmprunt" placeholder="Rechercher un membre..." class="form-control" style="width: 250px;">
+            <select id="statutFilter" class="form-control" style="width: 150px;">
+                <option value="all">Tous statuts</option>
+                <option value="EN_COURS">En cours</option>
+                <option value="REMBOURSE">Remboursé</option>
+                <option value="EN_RETARD">En retard</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterEmprunts() {
+        let search = document.getElementById('searchEmprunt').value.toLowerCase();
+        let statut = document.getElementById('statutFilter').value;
+        let rows = document.querySelectorAll('#empruntsTable tbody tr');
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            let rowStatut = row.querySelector('td:nth-child(8) span')?.innerText.trim();
+            let statutMap = {'En cours': 'EN_COURS', 'Remboursé': 'REMBOURSE', 'En retard': 'EN_RETARD'};
+            let matchSearch = text.includes(search);
+            let matchStatut = statut === 'all' || statutMap[rowStatut] === statut;
+            row.style.display = (matchSearch && matchStatut) ? '' : 'none';
+        });
+    }
+    document.getElementById('searchEmprunt').addEventListener('keyup', filterEmprunts);
+    document.getElementById('statutFilter').addEventListener('change', filterEmprunts);
+</script>
+{% endblock %}

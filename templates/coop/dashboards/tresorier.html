@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Trésorier - AgriCoop{% endblock %}
+
+{% block page_title %}Trésorerie{% endblock %}
+{% block page_subtitle %}Gestion financière de la coopérative{% endblock %}
+
+{% block content %}
+<!-- Statistiques -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-arrow-up"></i></div>
+        <div class="stat-value text-success">{{ resume_finance.recettes|default:"0"|floatformat:0 }} FCFA</div>
+        <div class="stat-label">Recettes</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-arrow-down"></i></div>
+        <div class="stat-value text-danger">{{ resume_finance.depenses|default:"0"|floatformat:0 }} FCFA</div>
+        <div class="stat-label">Dépenses</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-value">{{ resume_finance.solde|default:"0"|floatformat:0 }} FCFA</div>
+        <div class="stat-label">Solde</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-value text-warning">{{ alertes_impayes.nombre_impayes_critiques|default:"0" }}</div>
+        <div class="stat-label">Impayés critiques</div>
+    </div>
+</div>
+
+<!-- Dernières transactions -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-list-alt"></i> Dernières transactions</h3>
+        <a href="{% url 'coop:liste_transactions' %}">Voir tout →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr><th>Date</th><th>Type</th><th>Catégorie</th><th>Montant</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+                {% for t in transactions_recentes %}
+                <tr>
+                    <td>{{ t.date_transaction|date:"d/m/Y" }}</td>
+                    <td>{% if t.type_transaction == 'RECETTE' %}<span class="badge-success">Recette</span>{% else %}<span class="badge-danger">Dépense</span>{% endif %}</td>
+                    <td>{{ t.get_categorie_display }}</td>
+                    <td class="{% if t.type_transaction == 'RECETTE' %}text-success{% else %}text-danger{% endif %} fw-bold">{{ t.montant|floatformat:0 }} FCFA</td>
+                    <td>{{ t.description|truncatechars:40|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">Aucune transaction</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Alertes impayés -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-bell"></i> Alertes impayés (emprunts en retard)</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Membre</th><th>Produit</th><th>Reste à payer</th><th>Jours de retard</th><th>Contact</th></tr></thead>
+            <tbody>
+                {% for alerte in alertes_impayes.details %}
+                <tr>
+                    <td>{{ alerte.membre }}</td>
+                    <td>{{ alerte.produit }}</td>
+                    <td class="text-danger fw-bold">{{ alerte.reste_a_payer|floatformat:0 }} FCFA</td>
+                    <td>{{ alerte.jours_de_retard }} jours</td>
+                    <td>{{ alerte.telephone|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <td><td colspan="5" class="text-center">Aucun impayé</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-bolt"></i> Actions rapides</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2">
+            <a href="{% url 'coop:ajouter_transaction' %}" class="btn btn-primary">Nouvelle transaction</a>
+            <a href="{% url 'coop:ajouter_cotisation' %}" class="btn btn-outline">Enregistrer cotisation</a>
+            <a href="{% url 'coop:cloturer_exercice' %}" class="btn btn-outline">Clôturer exercice</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Récoltes - AgriCoop{% endblock %}
+
+{% block page_title %}Gestion des récoltes{% endblock %}
+{% block page_subtitle %}Historique des productions par membre{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-tractor"></i> Liste des récoltes</h3>
+        {% if user.profil.role == 'GESTIONNAIRE' %}
+        <a href="{% url 'coop:ajouter_production' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Nouvelle récolte
+        </a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="productionsTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Membre</th>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                    <th>Campagne</th>
+                    {% if user.profil.role == 'GESTIONNAIRE' %}
+                    <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for production in productions %}
+                <tr>
+                    <td>{{ production.date_production|date:"d/m/Y" }}</small></td>
+                    <td><strong>{{ production.membre.nom }} {{ production.membre.prenom }}</strong><br>
+                        <small class="text-muted">{{ production.membre.telephone }}</small>
+                    </small></td>
+                    <td>{{ production.produit.nom }} ({{ production.produit.unite_mesure }})</small></td>
+                    <td>{{ production.quantite|floatformat:0 }} {{ production.produit.unite_mesure }}</small></td>
+                    <td>{{ production.campagne.nom }}</small></td>
+                    {% if user.profil.role == 'GESTIONNAIRE' %}
+                    <td>
+                        <a href="#" class="btn btn-sm btn-outline-danger" title="Supprimer" onclick="return confirm('Supprimer cette récolte ?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                     </small></td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if user.profil.role == 'GESTIONNAIRE' %}6{% else %}5{% endif %}" class="text-center">
+                        Aucune récolte enregistrée
+                    </small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-filter"></i> Filtres</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+            <input type="text" id="searchProduction" placeholder="Rechercher un membre..." class="form-control" style="width: 250px;">
+            <select id="campagneFilter" class="form-control" style="width: 150px;">
+                <option value="all">Toutes campagnes</option>
+                {% for campagne in campagnes %}
+                <option value="{{ campagne.nom }}">{{ campagne.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</div>
+
+<script>
+    function filterProductions() {
+        let search = document.getElementById('searchProduction').value.toLowerCase();
+        let campagne = document.getElementById('campagneFilter').value;
+        let rows = document.querySelectorAll('#productionsTable tbody tr');
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            let rowCampagne = row.querySelector('td:nth-child(5)')?.innerText.trim();
+            let matchSearch = text.includes(search);
+            let matchCampagne = campagne === 'all' || rowCampagne === campagne;
+            row.style.display = (matchSearch && matchCampagne) ? '' : 'none';
+        });
+    }
+    document.getElementById('searchProduction').addEventListener('keyup', filterProductions);
+    document.getElementById('campagneFilter').addEventListener('change', filterProductions);
+</script>
+{% endblock %}

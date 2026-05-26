@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport financier - Coopérative Agricole</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2cm;
+            font-size: 12px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #34495e;
+            font-size: 14px;
+            margin-top: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .summary {
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .summary-item {
+            margin: 10px 0;
+            font-size: 13px;
+        }
+        .recette {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .depense {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .solde {
+            color: #2980b9;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: #7f8c8d;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        .date-range {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Rapport Financier</h1>
+    <div class="date-range">
+        {% if date_debut and date_fin %}
+            Période : {{ date_debut }} au {{ date_fin }}
+        {% elif date_debut %}
+            À partir du : {{ date_debut }}
+        {% elif date_fin %}
+            Jusqu'au : {{ date_fin }}
+        {% else %}
+            Toutes les transactions
+        {% endif %}
+    </div>
+
+    <div class="summary">
+        <div class="summary-item">
+            📈 Total Recettes : <span class="recette">{{ recettes|floatformat:0 }} FCFA</span>
+        </div>
+        <div class="summary-item">
+            📉 Total Dépenses : <span class="depense">{{ depenses|floatformat:0 }} FCFA</span>
+        </div>
+        <div class="summary-item">
+            💰 Solde Net : <span class="solde">{{ solde|floatformat:0 }} FCFA</span>
+        </div>
+    </div>
+
+    <h2>Détail des Recettes par Catégorie</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Catégorie</th>
+                <th>Montant (FCFA)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in recettes_par_categorie %}
+            <tr>
+                <td>{{ item.categorie }}</td>
+                <td class="recette">{{ item.total|floatformat:0 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">Aucune recette enregistrée</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h2>Détail des Dépenses par Catégorie</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Catégorie</th>
+                <th>Montant (FCFA)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in depenses_par_categorie %}
+            <tr>
+                <td>{{ item.categorie }}</td>
+                <td class="depense">{{ item.total|floatformat:0 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">Aucune dépense enregistrée</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Généré le {% now "d/m/Y H:i" %} - Coopérative Agricole
+    </div>
+</body>
+</html>

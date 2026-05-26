@@ -1,0 +1,45 @@
+<div class="topbar">
+    <div class="page-title">
+        <h1>{% block page_title %}Tableau de bord{% endblock %}</h1>
+        <p>{% block page_subtitle %}{% if user.is_authenticated %}Bienvenue, {{ user.get_full_name|default:user.username }}{% endif %}{% endblock %}</p>
+    </div>
+    <div class="topbar-actions">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Rechercher..." id="global-search">
+        </div>
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            <span>En ligne</span>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="admin-badge">
+            {% if user.profil.role == 'DG' %}DG
+            {% elif user.profil.role == 'TRESORIER' %}Trésorier
+            {% elif user.profil.role == 'GESTIONNAIRE' %}Gestionnaire
+            {% elif user.membre %}Membre
+            {% else %}Utilisateur
+            {% endif %}
+        </div>
+        <a href="{% url 'accounts:deconnexion' %}" style="color: var(--gray);" title="Déconnexion">
+            <i class="fas fa-sign-out-alt"></i>
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:connexion' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-key"></i> Connexion
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Recherche globale simple (à améliorer selon les besoins)
+    document.getElementById('global-search')?.addEventListener('keyup', function(e) {
+        let searchText = e.target.value.toLowerCase();
+        let rows = document.querySelectorAll('table tbody tr');
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(searchText) ? '' : 'none';
+        });
+    });
+</script>

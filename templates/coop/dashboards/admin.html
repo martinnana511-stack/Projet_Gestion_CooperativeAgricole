@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard DG - AgriCoop{% endblock %}
+
+{% block page_title %}Direction Générale{% endblock %}
+{% block page_subtitle %}Vue d'ensemble de la coopérative{% endblock %}
+
+{% block content %}
+<!-- Statistiques -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-users"></i></div>
+        <div class="stat-value">{{ nb_membres|default:"0" }}</div>
+        <div class="stat-label">Membres actifs</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-clock"></i></div>
+        <div class="stat-value">{{ nb_attentes|default:"0" }}</div>
+        <div class="stat-label">Candidatures en attente</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-boxes"></i></div>
+        <div class="stat-value">{{ nb_produits|default:"0" }}</div>
+        <div class="stat-label">Produits référencés</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-value">{{ compta_coop_campagne.chiffre_affaires_ventes|default:"0"|floatformat:0 }} FCFA</div>
+        <div class="stat-label">Chiffre d'affaires</div>
+    </div>
+</div>
+
+<!-- Candidatures en attente -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-clock"></i> Candidatures en attente</h3>
+        <a href="{% url 'coop:liste_membres' %}?statut=EN_ATTENTE">Voir toutes →</a>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr><th>Membre</th><th>Contact</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for candidat in candidatures_attente %}
+                <tr>
+                    <td><strong>{{ candidat.nom }} {{ candidat.prenom }}</strong></td>
+                    <td>{{ candidat.telephone }}<br><small>{{ candidat.email }}</small></td>
+                    <td>{{ candidat.date_adhesion|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'coop:valider_candidat' candidat.id %}" class="btn btn-success btn-sm">Valider</a>
+                        <a href="{% url 'coop:rejeter_candidat' candidat.id %}" class="btn btn-danger btn-sm">Rejeter</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">Aucune candidature en attente</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Alertes stock -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-exclamation-triangle"></i> Alertes stock critiques</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead><tr><th>Produit</th><th>Stock disponible</th><th>Statut</th></tr></thead>
+            <tbody>
+                {% for alerte in alertes_stock %}
+                <tr>
+                    <td>{{ alerte.produit.nom }}</td>
+                    <td>{{ alerte.disponible|floatformat:0 }} {{ alerte.produit.unite_mesure }}</td>
+                    <td><span class="badge-danger">URGENT</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-center">Aucune alerte stock</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-bolt"></i> Actions rapides</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2">
+            <a href="{% url 'coop:liste_membres' %}" class="btn btn-primary">Gérer les membres</a>
+            <a href="{% url 'coop:liste_ventes' %}" class="btn btn-outline">Valider des ventes</a>
+            <a href="{% url 'coop:liste_emprunts' %}" class="btn btn-outline">Suivi emprunts</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

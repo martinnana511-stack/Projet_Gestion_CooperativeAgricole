@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion des membres - AgriCoop{% endblock %}
+
+{% block page_title %}Gestion des membres{% endblock %}
+{% block page_subtitle %}Consultez et gérez les adhésions{% endblock %}
+
+{% block content %}
+<!-- Filtres -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-filter"></i> Filtres</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+            <a href="?statut=" class="btn btn-sm {% if not request.GET.statut %}btn-primary{% else %}btn-outline{% endif %}">Tous</a>
+            <a href="?statut=VALIDE" class="btn btn-sm {% if request.GET.statut == 'VALIDE' %}btn-primary{% else %}btn-outline{% endif %}">Validés</a>
+            <a href="?statut=EN_ATTENTE" class="btn btn-sm {% if request.GET.statut == 'EN_ATTENTE' %}btn-primary{% else %}btn-outline{% endif %}">En attente</a>
+            <a href="?statut=REJETE" class="btn btn-sm {% if request.GET.statut == 'REJETE' %}btn-primary{% else %}btn-outline{% endif %}">Rejetés</a>
+        </div>
+        <div class="search-box" style="margin-top: 15px;">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchTable" placeholder="Rechercher un membre..." style="flex:1;">
+        </div>
+    </div>
+</div>
+
+<!-- Liste des membres -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-users"></i> Liste des membres</h3>
+        <span class="badge-info">{{ membres|length }} membre(s)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="membresTable">
+            <thead>
+                <tr>
+                    <th>Nom complet</th>
+                    <th>Contact</th>
+                    <th>Date d'adhésion</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for membre in membres %}
+                <tr>
+                    <td><strong>{{ membre.nom }} {{ membre.prenom }}</strong><br><small class="text-muted">#{{ membre.id }}</small></td>
+                    <td><i class="fas fa-phone"></i> {{ membre.telephone }}<br><i class="fas fa-envelope"></i> {{ membre.email|truncatechars:25 }}</small></td>
+                    <td>{{ membre.date_adhesion|date:"d/m/Y"|default:"-" }}</small></td>
+                    <td>
+                        {% if membre.statut == 'VALIDE' %}
+                            <span class="badge-success">Validé</span>
+                        {% elif membre.statut == 'EN_ATTENTE' %}
+                            <span class="badge-warning">En attente</span>
+                        {% else %}
+                            <span class="badge-danger">Rejeté</span>
+                        {% endif %}
+                        {% if not membre.actif %}<br><span class="badge-danger">Inactif</span>{% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'coop:detail_membre' membre.id %}" class="btn btn-sm btn-outline" title="Détails">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% if user.profil.role == 'DG' and membre.statut == 'EN_ATTENTE' %}
+                            <a href="{% url 'coop:valider_candidat' membre.id %}" class="btn btn-sm btn-success" title="Valider" onclick="return confirm('Valider ce membre ?')">
+                                <i class="fas fa-check"></i>
+                            </a>
+                            <a href="{% url 'coop:rejeter_candidat' membre.id %}" class="btn btn-sm btn-danger" title="Rejeter" onclick="return confirm('Rejeter ce membre ?')">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        {% endif %}
+                        {% if user.profil.role == 'DG' and membre.actif and membre.statut == 'VALIDE' %}
+                            <a href="{% url 'coop:retrait_membre' membre.id %}" class="btn btn-sm btn-warning" title="Désactiver" onclick="return confirm('Désactiver ce membre ?')">
+                                <i class="fas fa-user-slash"></i>
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">Aucun membre enregistré</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchTable')?.addEventListener('keyup', function() {
+        let search = this.value.toLowerCase();
+        let rows = document.querySelectorAll('#membresTable tbody tr');
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            row.style.display = text.includes(search) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

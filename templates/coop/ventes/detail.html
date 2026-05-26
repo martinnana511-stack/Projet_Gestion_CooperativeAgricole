@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Détail vente - {{ vente.acheteur }}{% endblock %}
+
+{% block page_title %}Vente groupée{% endblock %}
+{% block page_subtitle %}Vente à {{ vente.acheteur }} - {{ vente.date_vente|date:"d/m/Y" }}{% endblock %}
+
+{% block content %}
+<!-- En-tête -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-info-circle"></i> Informations générales</h3>
+        {% if user.profil.role == 'TRESORIER' and vente.statut == 'BROUILLON' %}
+        <a href="{% url 'coop:realiser_vente' vente.id %}" class="btn btn-success btn-sm" onclick="return confirm('Valider cette vente et lancer la répartition ?')">
+            <i class="fas fa-check-circle"></i> Valider et répartir
+        </a>
+        {% endif %}
+        {% if vente.statut == 'REALISE' %}
+        <a href="{% url 'coop:facture_vente' vente.id %}" class="btn btn-outline btn-sm" target="_blank">
+            <i class="fas fa-file-pdf"></i> Télécharger la facture
+        </a>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <p><strong>Acheteur :</strong> {{ vente.acheteur }}</p>
+                {% if vente.telephone_acheteur %}<p><strong>Téléphone :</strong> {{ vente.telephone_acheteur }}</p>{% endif %}
+                <p><strong>Campagne :</strong> {{ vente.campagne.nom }}</p>
+            </div>
+            <div>
+                <p><strong>Date de vente :</strong> {{ vente.date_vente|date:"d/m/Y" }}</p>
+                <p><strong>Statut :</strong> 
+                    {% if vente.statut == 'REALISE' %}
+                        <span class="badge-success">Réalisée</span>
+                    {% else %}
+                        <span class="badge-warning">En préparation</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lignes de vente -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-list-alt"></i> Produits vendus</h3>
+        {% if vente.statut == 'BROUILLON' and user.profil.role == 'GESTIONNAIRE' %}
+        <a href="#" class="btn btn-outline btn-sm" onclick="alert('Formulaire d\'ajout de ligne à venir')">
+            <i class="fas fa-plus"></i> Ajouter un produit
+        </a>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Produit</th>
+                    <th>Quantité</th>
+                    <th>Unité</th>
+                    <th>Prix unitaire (FCFA)</th>
+                    <th>Total (FCFA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in lignes %}
+                <tr>
+                    <td>{{ forloop.counter }}</small></td>
+                    <td><strong>{{ ligne.produit.nom }}</strong></small></td>
+                    <td>{{ ligne.quantite_totale_vendue|floatformat:0 }}</small></td>
+                    <td>{{ ligne.produit.unite_mesure }}</small></td>
+                    <td>{{ ligne.prix_unitaire_vente|floatformat:0 }}</small></td>
+                    <td class="fw-bold">{{ ligne.montant_total_ligne|floatformat:0 }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">Aucun produit ajouté</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Répartition aux membres (si vente réalisée) -->
+{% if vente.statut == 'REALISE' and repartitions %}
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-chart-pie"></i> Répartition aux membres</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Membre</th>
+                    <th>Produit</th>
+                    <th>Quantité apportée</th>
+                    <th>Montant brut (FCFA)</th>
+                    <th>Commission (FCFA)</th>
+                    <th>Net perçu (FCFA)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rep in repartitions %}
+                <tr>
+                    <td>{{ rep.membre.nom }} {{ rep.membre.prenom }}</small></td>
+                    <td>{{ rep.ligne_vente.produit.nom }}</small></td>
+                    <td>{{ rep.quantite_apportee|floatformat:0 }} {{ rep.ligne_vente.produit.unite_mesure }}</small></td>
+                    <td>{{ rep.montant_brut|floatformat:0 }}</small></td>
+                    <td>{{ rep.montant_commission|floatformat:0 }}</small></td>
+                    <td class="fw-bold text-success">{{ rep.montant_net|floatformat:0 }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">Aucune répartition</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-cog"></i> Actions</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2">
+            <a href="{% url 'coop:liste_ventes' %}" class="btn btn-outline">← Retour à la liste</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
