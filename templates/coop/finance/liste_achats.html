@@ -3,27 +3,143 @@
 
 {% block title %}Achats - AgriCoop{% endblock %}
 
+{% block extra_css %}
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        border-left: 4px solid #2c7a4d;
+    }
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    .filter-bar {
+        background: white;
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .filter-bar input, .filter-bar select {
+        padding: 8px 14px;
+        border: 1.5px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 0.85rem;
+    }
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+        border-radius: 20px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+    }
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid #e9ecef;
+        color: #6c757d;
+    }
+    .btn-outline:hover {
+        border-color: #2c7a4d;
+        color: #2c7a4d;
+    }
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+    }
+    .badge-warning {
+        background: #fed7aa;
+        color: #92400e;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+    }
+    .flex {
+        display: flex;
+    }
+    .gap-1 {
+        gap: 6px;
+    }
+</style>
+{% endblock %}
+
 {% block page_title %}Gestion des achats{% endblock %}
 {% block page_subtitle %}Suivez les commandes et leur validation{% endblock %}
 
 {% block content %}
+<!-- Statistiques -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ achats|length }}</div>
+        <div class="stat-label">Total achats</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ achats_en_attente|default:"0" }}</div>
+        <div class="stat-label">En attente validation</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ achats_valides|default:"0" }}</div>
+        <div class="stat-label">Achats validés</div>
+    </div>
+</div>
+
+<!-- Filtre -->
+<div class="filter-bar">
+    <input type="text" id="searchAchat" placeholder="🔍 Rechercher fournisseur..." style="flex: 1;">
+    <select id="statutFilter">
+        <option value="all">Tous les statuts</option>
+        <option value="ENREGISTRE">En attente</option>
+        <option value="VALIDE">Validés</option>
+    </select>
+</div>
+
+<!-- Liste des achats -->
 <div class="card">
     <div class="card-header">
         <h3><i class="fas fa-shopping-cart"></i> Liste des achats</h3>
-        {% if user.profil.role == 'GESTIONNAIRE' or user.profil.role == 'DG' %}
-        <a href="{% url 'coop:ajouter_achat' %}" class="btn btn-primary btn-sm">
+        {% if user.profil.role == 'GESTIONNAIRE' %}
+        <a href="{% url 'coop:ajouter_achat' %}" class="btn-sm" style="background: #2c7a4d; color: white; padding: 6px 14px; border-radius: 20px; text-decoration: none;">
             <i class="fas fa-plus"></i> Nouvel achat
         </a>
         {% endif %}
     </div>
     <div class="table-responsive">
-        <table class="data-table">
+        <table class="data-table" id="achatsTable">
             <thead>
                 <tr>
                     <th>Date</th>
                     <th>Produit</th>
                     <th>Quantité</th>
                     <th>Fournisseur</th>
+                    <th>Téléphone</th>
                     <th>Montant total</th>
                     <th>Statut</th>
                     <th>Actions</th>
@@ -31,35 +147,33 @@
             </thead>
             <tbody>
                 {% for achat in achats %}
-                <tr>
+                <tr data-statut="{{ achat.statut }}" data-fournisseur="{{ achat.fournisseur|lower }}">
                     <td>{{ achat.date_achat|date:"d/m/Y" }}</small></td>
                     <td><strong>{{ achat.produit.nom }}</strong><br>
-                        <small>{{ achat.produit.unite_mesure }}</small>
+                        <small class="text-muted">{{ achat.produit.unite_mesure }}</small>
                     </small></td>
                     <td>{{ achat.quantite|floatformat:0 }}</small></td>
                     <td>{{ achat.fournisseur }}</small></td>
+                    <td>{{ achat.telephone_fournisseur|default:"-" }}</small></td>
                     <td class="fw-bold">{{ achat.montant_total|floatformat:0 }} FCFA</small></td>
                     <td>
                         {% if achat.statut == 'VALIDE' %}
-                            <span class="badge-success">Validé</span>
+                            <span class="badge-success">✅ Validé</span>
                         {% elif achat.statut == 'ENREGISTRE' %}
-                            <span class="badge-warning">Enregistré</span>
+                            <span class="badge-warning">⏳ En attente</span>
                         {% else %}
                             <span class="badge-danger">{{ achat.statut }}</span>
                         {% endif %}
                      </small></td>
                     <td>
                         <div class="flex gap-1">
-                            <a href="#" class="btn btn-sm btn-outline" title="Détails" onclick="alert('Fonctionnalité à venir')">
-                                <i class="fas fa-eye"></i>
-                            </a>
                             {% if achat.statut == 'ENREGISTRE' and user.profil.role == 'TRESORIER' %}
-                            <a href="{% url 'coop:valider_achat' achat.id %}" class="btn btn-sm btn-success" onclick="return confirm('Valider cet achat et enregistrer la dépense ?')">
+                            <a href="{% url 'coop:valider_achat' achat.id %}" class="btn-sm btn-success" onclick="return confirm('Valider cet achat et enregistrer la dépense ?')" title="Valider">
                                 <i class="fas fa-check-circle"></i>
                             </a>
                             {% endif %}
                             {% if achat.statut == 'VALIDE' %}
-                            <a href="{% url 'coop:bon_achat' achat.id %}" class="btn btn-sm btn-outline" title="Bon de réception" target="_blank">
+                            <a href="{% url 'coop:bon_achat' achat.id %}" class="btn-sm btn-outline" title="Bon de réception" target="_blank">
                                 <i class="fas fa-file-pdf"></i>
                             </a>
                             {% endif %}
@@ -68,11 +182,30 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7" class="text-center">Aucun achat enregistré</small></td>
+                    <td colspan="8" class="text-center">Aucun achat enregistré</small></td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
+<script>
+    function filterTable() {
+        let search = document.getElementById('searchAchat').value.toLowerCase();
+        let statut = document.getElementById('statutFilter').value;
+        let rows = document.querySelectorAll('#achatsTable tbody tr');
+        
+        rows.forEach(row => {
+            let fournisseur = row.getAttribute('data-fournisseur') || '';
+            let rowStatut = row.getAttribute('data-statut') || '';
+            let matchSearch = fournisseur.includes(search);
+            let matchStatut = statut === 'all' || rowStatut === statut;
+            row.style.display = (matchSearch && matchStatut) ? '' : 'none';
+        });
+    }
+    
+    document.getElementById('searchAchat').addEventListener('keyup', filterTable);
+    document.getElementById('statutFilter').addEventListener('change', filterTable);
+</script>
 {% endblock %}

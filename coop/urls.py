@@ -45,12 +45,12 @@ urlpatterns = [
     path('produits/<int:pk>/modifier/', views.modifier_produit, name='modifier_produit'),
     path('entrepots/', views.liste_entrepots, name='liste_entrepots'),
     path('entrepots/ajouter/', views.ajouter_entrepot, name='ajouter_entrepot'),
+    path('entrepots/<int:pk>/stock/', views.stock_par_entrepot, name='stock_par_entrepot'),
 
     # ============================================================
     # STOCK
     # ============================================================
     path('stock/mouvements/', views.liste_mouvements, name='liste_mouvements'),
-    path('stock/mouvements/ajouter/', views.ajouter_mouvement, name='ajouter_mouvement'),
 
     # ============================================================
     # PRODUCTIONS
@@ -75,7 +75,8 @@ urlpatterns = [
     #réalisation par le Trésorier
     path('ventes/<int:pk>/realiser/', views.realiser_vente, name='realiser_vente'),
     path('ventes/<int:pk>/facture/', views.generer_facture_vente, name='facture_vente'),
-
+    path('ventes/<int:vente_id>/ligne/ajouter/', views.ajouter_ligne_vente, name='ajouter_ligne_vente'),
+    
     # ============================================================
     # ACHATS
     # ============================================================

@@ -47,11 +47,6 @@
 <div class="card">
     <div class="card-header">
         <h3><i class="fas fa-list-alt"></i> Produits vendus</h3>
-        {% if vente.statut == 'BROUILLON' and user.profil.role == 'GESTIONNAIRE' %}
-        <a href="#" class="btn btn-outline btn-sm" onclick="alert('Formulaire d\'ajout de ligne à venir')">
-            <i class="fas fa-plus"></i> Ajouter un produit
-        </a>
-        {% endif %}
     </div>
     <div class="table-responsive">
         <table class="data-table">

@@ -15,14 +15,23 @@ from coop.models.emprunts import Emprunt
 # UTILITAIRE INTERNE
 # ============================================================
 
+import random
+
 def _generer_mot_de_passe_temporaire():
     """
-    Génère un mot de passe aléatoire de 12 caractères.
-    Appelé lors de la création du compte utilisateur d'un membre validé.
-    Le DG devra communiquer ce mot de passe au membre par téléphone ou SMS.
+    Génère un mot de passe temporaire simple à retenir.
+    Exemples : arachide42, cacao78, soleil31
     """
-    alphabet = string.ascii_letters + string.digits
-    return ''.join(secrets.choice(alphabet) for _ in range(12))
+    mots_simples = [
+        'arachide', 'cacao', 'coton', 'ble', 'mais', 'sorgho',
+        'bleu', 'vert', 'soleil', 'pluie', 'recolte', 'champ',
+        'saison', 'agri', 'template', 'fleur', 'arbre', 'eau'
+    ]
+    
+    mot = random.choice(mots_simples)
+    chiffres = random.randint(10, 99)
+    
+    return f"{mot}{chiffres}"
 
 
 # ============================================================
@@ -110,7 +119,6 @@ def resilier_adhesion_membre(membre_id):
             f"a encore une dette de {dette} FCFA auprès de la coopérative."
         )
 
-    # CORRIGÉ : statut='INACTIF' n'existe pas dans les choices du modèle
     # On utilise REJETE pour l'historique + actif=False pour bloquer l'accès
     membre.statut = 'REJETE'
     membre.actif = False
@@ -138,7 +146,7 @@ def modifier_profil_membre(membre_id, donnees_propres):
 def get_dette_membre(membre):
     """
     Calcule la dette totale réelle d'un membre :
-    somme de (quantité × prix unitaire - montant déjà remboursé)
+    somme de (quantité * prix unitaire - montant déjà remboursé)
     pour tous ses emprunts EN_COURS.
     Utilisé par resilier_adhesion_membre et peut_emprunter.
     """

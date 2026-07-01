@@ -7,7 +7,7 @@ from django.db.models import Sum
 from coop.models.ventes import VenteGroupee, LigneVenteGroupee, RepartitionMembre
 from coop.models.exploitation import Production, Entrepot
 from coop.models.finance import Transaction
-from coop.models.configuration import ParametreCoop  # CORRIGÉ : n'est pas dans finance.py
+from coop.models.configuration import ParametreCoop
 
 from coop.services.emprunt_service import rembourser_emprunts_membre
 from coop.services.stock_service import creer_mouvement
@@ -78,7 +78,7 @@ def effectuer_vente_groupee(vente_groupee_id):
     7. Écriture comptable RECETTE dans le grand livre.
     8. Passage de la ligne en statut REPARTIE.
 
-    En fin de boucle : passage de la VenteGroupee en REALISE.
+    En fin de boucle : passage de la VenteGroupee à REALISE.
     """
     vente_groupee = VenteGroupee.objects.get(id=vente_groupee_id)
 
@@ -98,9 +98,6 @@ def effectuer_vente_groupee(vente_groupee_id):
         )
 
     for ligne in vente_groupee.lignes.all():
-
-        # CORRIGÉ : nettoyage via ligne.repartitions, pas vente_groupee.repartitions
-        # (related_name 'repartitions' est maintenant sur LigneVenteGroupee)
         ligne.repartitions.all().delete()
 
         # Productions enregistrées pour ce produit sur cette campagne
@@ -126,7 +123,6 @@ def effectuer_vente_groupee(vente_groupee_id):
             # Le membre reçoit son revenu net après remboursement de ses dettes
             montant_net_final = rep['montant_apres_commission'] - montant_rembourse
 
-            # CORRIGÉ : RepartitionMembre liée à ligne_vente, champ produit supprimé
             RepartitionMembre.objects.create(
                 ligne_vente=ligne,
                 membre=rep['membre'],
@@ -157,9 +153,7 @@ def effectuer_vente_groupee(vente_groupee_id):
                 f"Acheteur : {vente_groupee.acheteur}"
             ),
             date_transaction=vente_groupee.date_vente,
-            vente_groupee=vente_groupee,
-            client_nom=vente_groupee.acheteur,  # ← NOM DU CLIENT
-            client_contact=vente_groupee.telephone_acheteur 
+            vente=vente_groupee 
         )
 
         # La ligne est marquée REPARTIE : elle ne peut plus être recalculée

@@ -11,16 +11,9 @@ from coop.models.ventes import DividendeAnnuel
 # GRAND LIVRE DE CAISSE
 # ============================================================
 def creer_transaction(type_transaction, categorie, montant, description, date_transaction,
-                      vente_groupee=None, achat=None,
-                      client_nom='', client_contact='',
-                      fournisseur_nom='', fournisseur_contact=''):
+                      vente=None, achat=None):
     """
-    Crée une écriture comptable dans le grand livre de caisse.
-    
-    NOTE: Les paramètres vente_groupee, achat, client_nom, client_contact,
-    fournisseur_nom, fournisseur_contact sont conservés pour compatibilité
-    avec d'éventuels appels existants, mais ne sont PAS stockés car le modèle
-    Transaction ne possède pas ces champs.
+    Crée une transaction comptable, optionnellement liée à une vente ou un achat.
     """
     return Transaction.objects.create(
         type_transaction=type_transaction,
@@ -28,7 +21,10 @@ def creer_transaction(type_transaction, categorie, montant, description, date_tr
         montant=montant,
         description=description,
         date_transaction=date_transaction,
+        vente=vente,
+        achat=achat
     )
+    
 def resume_financier(date_debut=None, date_fin=None):
     """
     Retourne un résumé financier global : recettes, dépenses, solde net.

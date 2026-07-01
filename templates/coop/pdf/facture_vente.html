@@ -2,51 +2,46 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <title>Facture - {{ coop.nom_coop }}</title>
     <style>
-        body { font-family: Arial, sans-serif; font-size: 12px; color: #222; }
-        .entete { margin-bottom: 30px; }
-        .entete h1 { font-size: 20px; margin: 0; }
-        .entete p { margin: 2px 0; }
-        .bloc-acheteur { margin-bottom: 20px; }
-        .bloc-acheteur h3 { font-size: 13px; margin-bottom: 4px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th { background-color: #2e7d32; color: white; padding: 7px; text-align: left; }
-        td { padding: 6px 7px; border-bottom: 1px solid #ddd; }
-        .total-ligne { font-weight: bold; text-align: right; }
-        .total-general { font-size: 14px; font-weight: bold; text-align: right;
-                         margin-top: 15px; border-top: 2px solid #222; padding-top: 8px; }
-        .pied { margin-top: 40px; font-size: 11px; color: #555; text-align: center; }
-        .numero-facture { font-size: 13px; font-weight: bold; margin-bottom: 20px; }
+        @page { size: a4; margin: 2cm; }
+        body { font-family: Arial, sans-serif; font-size: 12px; }
+        .header { text-align: center; border-bottom: 2px solid #2c7a4d; margin-bottom: 20px; }
+        .header h1 { color: #2c7a4d; margin: 0; }
+        .facture-info { margin-bottom: 20px; }
+        .facture-info table { width: 100%; }
+        .facture-info td { padding: 5px; vertical-align: top; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background: #2c7a4d; color: white; padding: 8px; text-align: left; }
+        td { padding: 8px; border-bottom: 1px solid #ddd; }
+        .text-right { text-align: right; }
+        .total { text-align: right; font-size: 14px; font-weight: bold; margin-top: 20px; }
+        .footer { position: fixed; bottom: 0; text-align: center; font-size: 10px; width: 100%; }
     </style>
 </head>
 <body>
-
-    <!-- EN-TÊTE COOPÉRATIVE -->
-    <div class="entete">
+    <div class="header">
         <h1>{{ coop.nom_coop }}</h1>
-        <p>{{ coop.adresse_coop }}</p>
-        <p>Tél : {{ coop.telephone_coop }}</p>
-        {% if coop.email_coop %}<p>Email : {{ coop.email_coop }}</p>{% endif %}
+        <p>{{ coop.adresse_coop }} | Tél: {{ coop.telephone_coop }}</p>
     </div>
 
-    <!-- NUMÉRO ET DATE -->
-    <div class="numero-facture">
-        FACTURE N° VG-{{ vente.id|stringformat:"04d" }}
-        &nbsp;&nbsp;|&nbsp;&nbsp;
-        Date : {{ vente.date_vente|date:"d/m/Y" }}
+    <div class="facture-info">
+        <table>
+            <tr>
+                <td width="50%">
+                    <strong>FACTURE N° VG-{{ vente.id|stringformat:"04d" }}</strong><br>
+                    Date : {{ vente.date_vente|date:"d/m/Y" }}
+                </td>
+                <td width="50%">
+                    <strong>Facturé à :</strong><br>
+                    {{ vente.acheteur }}<br>
+                    {% if vente.telephone_acheteur %}Tél : {{ vente.telephone_acheteur }}{% endif %}
+                </td>
+            </tr>
+        </table>
+        <p><strong>Campagne :</strong> {{ vente.campagne.nom }}</p>
     </div>
 
-    <!-- ACHETEUR -->
-    <div class="bloc-acheteur">
-        <h3>Facturé à :</h3>
-        <p><strong>{{ vente.acheteur }}</strong></p>
-        {% if vente.telephone_acheteur %}
-            <p>Tél : {{ vente.telephone_acheteur }}</p>
-        {% endif %}
-        <p>Campagne : {{ vente.campagne }}</p>
-    </div>
-
-    <!-- TABLEAU DES LIGNES -->
     <table>
         <thead>
             <tr>
@@ -62,23 +57,24 @@
             <tr>
                 <td>{{ ligne.produit.nom }}</td>
                 <td>{{ ligne.produit.unite_mesure }}</td>
-                <td>{{ ligne.quantite_totale_vendue }}</td>
-                <td>{{ ligne.prix_unitaire_vente }}</td>
-                <td class="total-ligne">{{ ligne.montant_total_ligne }}</td>
+                <td>{{ ligne.quantite_totale_vendue|floatformat:0 }}</td>
+                <td class="text-right">{{ ligne.prix_unitaire_vente|floatformat:0 }}</td>
+                <td class="text-right">{{ ligne.montant_total_ligne|floatformat:0 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center">Aucun produit dans cette vente</small></td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
 
-    <!-- TOTAL GÉNÉRAL -->
-    <div class="total-general">
-        TOTAL GÉNÉRAL : {{ total_general }} FCFA
+    <div class="total">
+        TOTAL GÉNÉRAL : {{ total_general|floatformat:0 }} FCFA
     </div>
 
-    <!-- PIED DE PAGE -->
-    <div class="pied">
+    <div class="footer">
         Document généré par le système de gestion — {{ coop.nom_coop }}
     </div>
-
 </body>
 </html>

@@ -3,10 +3,132 @@
 
 {% block title %}Dividendes annuels - AgriCoop{% endblock %}
 
+{% block extra_css %}
+<style>
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        border-left: 4px solid #2c7a4d;
+    }
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .card-header h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .card-body {
+        padding: 16px 20px;
+    }
+    .table-responsive {
+        overflow-x: auto;
+    }
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th {
+        text-align: left;
+        padding: 12px 16px;
+        background: #f8f9fa;
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: #6c757d;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .data-table td {
+        padding: 12px 16px;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 0.85rem;
+    }
+    .data-table tr:hover {
+        background: #f8f9fa;
+    }
+    .text-success {
+        color: #28a745;
+    }
+    .fw-bold {
+        font-weight: 700;
+    }
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+        border-radius: 20px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-primary {
+        background: #2c7a4d;
+        color: white;
+        border: none;
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid #e9ecef;
+        color: #6c757d;
+    }
+    .btn-outline:hover {
+        border-color: #2c7a4d;
+        color: #2c7a4d;
+    }
+    .flex {
+        display: flex;
+    }
+    .gap-2 {
+        gap: 12px;
+    }
+    .form-control {
+        padding: 8px 14px;
+        border: 1.5px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 0.85rem;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
 {% block page_title %}Dividendes annuels{% endblock %}
 {% block page_subtitle %}Distribution des bénéfices aux membres cotisants{% endblock %}
 
 {% block content %}
+<!-- Statistiques -->
 <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-header"><i class="fas fa-gift"></i></div>
@@ -26,9 +148,9 @@
         <h3><i class="fas fa-filter"></i> Filtre par exercice</h3>
     </div>
     <div class="card-body">
-        <div class="flex gap-2">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
             <select id="exerciceFilter" class="form-control" style="width: 200px;">
-                <option value="">Tous les exercices</option>
+                <option value="">📅 Tous les exercices</option>
                 {% for ex in exercices_disponibles %}
                 <option value="{{ ex }}" {% if exercice_selectionne == ex %}selected{% endif %}>{{ ex }}</option>
                 {% endfor %}
@@ -37,9 +159,13 @@
     </div>
 </div>
 
+<!-- Liste des dividendes -->
 <div class="card">
     <div class="card-header">
         <h3><i class="fas fa-list-alt"></i> Liste des dividendes</h3>
+        <span class="badge" style="background: #2c7a4d; color: white; padding: 4px 12px; border-radius: 20px;">
+            {{ dividendes|length }} bénéficiaire(s)
+        </span>
     </div>
     <div class="table-responsive">
         <table class="data-table">
@@ -47,7 +173,8 @@
                 <tr>
                     <th>Exercice</th>
                     <th>Membre</th>
-                    <th>Capital détenu (cotisations)</th>
+                    <th>Contact</th>
+                    <th>Capital détenu</th>
                     <th>Dividende distribué</th>
                     <th>Date de distribution</th>
                 </tr>
@@ -55,21 +182,22 @@
             <tbody>
                 {% for dividende in dividendes %}
                 <tr>
-                    <td>{{ dividende.exercice }}</small></td>
-                    <td><strong>{{ dividende.membre.nom }} {{ dividende.membre.prenom }}</strong></small></td>
+                    <td><strong>{{ dividende.exercice }}</strong></small></td>
+                    <td>{{ dividende.membre.nom }} {{ dividende.membre.prenom }}</small></td>
+                    <td>{{ dividende.membre.telephone }}</small></td>
                     <td>{{ dividende.montant_capital_detenu|floatformat:0 }} FCFA</small></td>
                     <td class="text-success fw-bold">{{ dividende.montant_dividende|floatformat:0 }} FCFA</small></td>
                     <td>{{ dividende.date_distribution|date:"d/m/Y" }}</small></td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center">
+                    <td colspan="6" class="empty-state">
                         {% if exercice_selectionne %}
-                            Aucun dividende distribué pour l'exercice {{ exercice_selectionne }}
+                            <i class="fas fa-info-circle"></i> Aucun dividende distribué pour l'exercice {{ exercice_selectionne }}
                         {% else %}
-                            Aucun dividende distribué
+                            <i class="fas fa-info-circle"></i> Aucun dividende distribué. <br>
                         {% endif %}
-                     </small></td>
+                    </small></td>
                 </tr>
                 {% endfor %}
             </tbody>

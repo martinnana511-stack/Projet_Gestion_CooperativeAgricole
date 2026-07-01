@@ -10,9 +10,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-ton-super-secret-key-a-changer-en-production'
 
-DEBUG = True
+DEBUG = True  , #pour le developpement passer à False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = []  # pour le developpement: ['*']
 
 # Application definition
 INSTALLED_APPS = [
@@ -43,7 +43,7 @@ ROOT_URLCONF = 'coop_agri.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],  # ← IMPORTANT
+        'DIRS': [BASE_DIR / 'templates'],  # <-- IMPORTANT
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -64,8 +64,8 @@ WSGI_APPLICATION = 'coop_agri.wsgi.application'
 #     'default': {
 #         'ENGINE': 'django.db.backends.postgresql',
 #         'NAME': 'coopagri_db',
-#         'USER': 'ton_user',
-#         'PASSWORD': 'ton_password',
+#         'USER': 'user',
+#         'PASSWORD': 'password',
 #         'HOST': 'localhost',
 #         'PORT': '5432',
 #     }
@@ -95,7 +95,7 @@ USE_TZ = True
 
 # Static files
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']  # ← IMPORTANT
+STATICFILES_DIRS = [BASE_DIR / 'static']  # <-- IMPORTANT
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Media files

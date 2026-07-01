@@ -136,11 +136,9 @@ def valider_et_payer_achat(achat_id):
     """
     achat = Achat.objects.get(id=achat_id)
 
-    # CORRIGÉ : le statut initial s'appelle 'ENREGISTRE', pas 'BROUILLON'
     if achat.statut != 'ENREGISTRE':
         raise ValidationError("Cet achat a déjà été validé ou n'est pas dans l'état correct.")
 
-    # CORRIGÉ : la property s'appelle montant_total, pas montant_total_achat
     montant_facture = achat.montant_total
 
     # Vérification de la trésorerie avant décaissement
@@ -172,9 +170,7 @@ def valider_et_payer_achat(achat_id):
             f"Achat N°{achat.id} — Facture {achat.numero_facture_fournisseur}"
         ),
         date_transaction=achat.date_achat,
-        achat=achat,  # ← LIEN VERS L'ACHAT
-        fournisseur_nom=achat.fournisseur,
-        fournisseur_contact=achat.telephone_fournisseur
+        achat=achat
     )
 
     achat.transaction = transaction # on lit la transaction à l'achat

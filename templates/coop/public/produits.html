@@ -11,10 +11,9 @@
         <div class="products-grid">
             {% for produit in produits %}
             <div class="product-card">
-                <i class="fas fa-apple-alt"></i>
+                <i class="fas fa-seedling"></i>  <!-- Une seule icône pour tous -->
                 <h3>{{ produit.nom }}</h3>
                 <p>{{ produit.unite_mesure }}</p>
-                <span class="badge">{{ produit.get_type_produit_display }}</span>
             </div>
             {% empty %}
             <p style="text-align: center;">Aucun produit disponible pour le moment.</p>

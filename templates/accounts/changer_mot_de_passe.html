@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Changer mon mot de passe - AgriCoop{% endblock %}
+{% block extra_css%}
+<style>
+.form-container {
+    max-width: 550px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #1a1a2e;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e9ecef;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #2c7a4d;
+    box-shadow: 0 0 0 3px rgba(44, 122, 77, 0.1);
+}
+
+.text-muted {
+    font-size: 0.7rem;
+    color: #6c757d;
+    margin-top: 6px;
+    display: block;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid #e9ecef;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 1.5px solid #e9ecef;
+    padding: 10px 24px;
+    border-radius: 30px;
+    text-decoration: none;
+    color: #6c757d;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.btn-outline:hover {
+    border-color: #2c7a4d;
+    color: #2c7a4d;
+}
+
+.btn-primary {
+    background: #2c7a4d;
+    color: white;
+    padding: 10px 28px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background: #1e5a38;
+}
+
+@media (max-width: 480px) {
+    .form-container {
+        margin: 16px;
+        padding: 20px;
+    }
+    .form-actions {
+        flex-direction: column;
+    }
+    .btn-outline, .btn-primary {
+        width: 100%;
+        text-align: center;
+    }
+}
+</style>
+{% endblock%}
+
+
+{% block page_title %}Changer mon mot de passe{% endblock %}
+{% block page_subtitle %}Sécurité de votre compte{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 500px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Ancien mot de passe</label>
+            <input type="password" name="old_password" class="form-control" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Nouveau mot de passe</label>
+            <input type="password" name="new_password1" class="form-control" required>
+            <small class="text-muted">Minimum 8 caractères</small>
+        </div>
+        
+        <div class="form-group">
+            <label>Confirmer le nouveau mot de passe</label>
+            <input type="password" name="new_password2" class="form-control" required>
+        </div>
+        
+        <div class="form-actions">
+            <a href="{% url 'coop:dashboard_membre' %}" class="btn btn-outline">Annuler</a>
+            <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

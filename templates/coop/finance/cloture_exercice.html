@@ -3,11 +3,118 @@
 
 {% block title %}Clôture exercice - AgriCoop{% endblock %}
 
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 550px;
+        margin: 0 auto;
+    }
+    .card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .card-header h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .card-body {
+        padding: 20px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+    .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #2c7a4d;
+    }
+    .text-success {
+        color: #28a745;
+    }
+    .text-danger {
+        color: #dc3545;
+    }
+    .fw-bold {
+        font-weight: 700;
+    }
+    .alert-warning {
+        background: #fed7aa;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        margin: 20px 0;
+    }
+    .btn {
+        padding: 10px 24px;
+        border-radius: 30px;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+        border: none;
+        font-weight: 500;
+    }
+    .btn-primary {
+        background: #2c7a4d;
+        color: white;
+    }
+    .btn-primary:hover {
+        background: #1e5a38;
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid #e9ecef;
+        color: #6c757d;
+    }
+    .btn-outline:hover {
+        border-color: #2c7a4d;
+        color: #2c7a4d;
+    }
+    .btn-sm {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+    }
+    .flex {
+        display: flex;
+    }
+    .gap-2 {
+        gap: 12px;
+    }
+    .text-muted {
+        color: #6c757d;
+        font-size: 0.7rem;
+    }
+</style>
+{% endblock %}
+
 {% block page_title %}Clôture de l'exercice {{ exercice_courant }}{% endblock %}
 {% block page_subtitle %}Calcul et distribution des dividendes annuels{% endblock %}
 
 {% block content %}
-<div class="form-container" style="max-width: 550px; margin: 0 auto;">
+<div class="form-container">
     <!-- Bilan -->
     <div class="card" style="margin-bottom: 20px;">
         <div class="card-header">
@@ -35,11 +142,15 @@
     </div>
     
     {% if bilan.benefice_net <= 0 %}
-    <div class="alert-warning" style="padding: 15px; background: #fed7aa; border-radius: 8px; text-align: center;">
+    <div class="alert-warning">
         <i class="fas fa-exclamation-triangle"></i> L'exercice est déficitaire. Aucun dividende ne sera distribué.
     </div>
     <div style="text-align: center; margin-top: 20px;">
-        <a href="{% url 'coop:dashboard_tresorier' %}" class="btn btn-outline">Retour</a>
+        {% if user.profil.role == 'DG' %}
+            <a href="{% url 'coop:dashboard_admin' %}" class="btn btn-outline">Retour</a>
+        {% else %}
+            <a href="{% url 'coop:dashboard_tresorier' %}" class="btn btn-outline">Retour</a>
+        {% endif %}
     </div>
     {% else %}
     <form method="post">
@@ -64,7 +175,11 @@
         </div>
         
         <div class="flex gap-2" style="justify-content: flex-end;">
-            <a href="{% url 'coop:dashboard_tresorier' %}" class="btn btn-outline">Annuler</a>
+            {% if user.profil.role == 'DG' %}
+                <a href="{% url 'coop:dashboard_admin' %}" class="btn btn-outline">Annuler</a>
+            {% else %}
+                <a href="{% url 'coop:dashboard_tresorier' %}" class="btn btn-outline">Annuler</a>
+            {% endif %}
             <button type="submit" class="btn btn-primary" onclick="return confirm('Confirmer la clôture de l\'exercice ?')">
                 Calculer les dividendes
             </button>

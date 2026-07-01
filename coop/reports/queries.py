@@ -51,19 +51,19 @@ def obtenir_bilan_comptable_coop(campagne_id):
     RAPPORT DE PERFORMANCE : Calcule les indicateurs globaux d'une campagne
     pour le tableau de bord stratégique du DG.
     """
-    # 1. Total des volumes de récoltes collectés
+    # Total des flux de récoltes collectés
     total_collecte = Production.objects.filter(campagne_id=campagne_id).aggregate(
         total=Sum('quantite')
     )['total'] or Decimal('0')
 
-    # 2. Chiffre d'affaires total généré par les ventes groupées
+    # Chiffre d'affaires total généré par les ventes groupées
     total_ventes = LigneVenteGroupee.objects.filter(
         vente_groupee__campagne_id=campagne_id
     ).aggregate(
         total=Sum(F('quantite_totale_vendue') * F('prix_unitaire_vente'))
     )['total'] or Decimal('0')
 
-    # 3. Évaluation des dettes globales des membres (en cours et non soldées)
+    # Evaluation des dettes globales des membres (en cours et non soldées)
     emprunts_actifs = Emprunt.objects.filter(statut='EN_COURS')
     total_dettes_membres = Decimal('0')
     

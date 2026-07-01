@@ -39,8 +39,8 @@
             <tbody>
                 {% for p in mes_productions %}
                 <tr>
-                    <td>{{ p.date_production|date:"d/m/Y" }}</td>
-                    <td>{{ p.produit.nom }}</td>
+                    <td>{{ p.date_production|date:"d/m/Y" }}</small></td>
+                    <td>{{ p.produit.nom }}</small></td>
                     <td>{{ p.quantite|floatformat:0 }} {{ p.produit.unite_mesure }}</small></td>
                     <td>{{ p.campagne.nom }}</small></td>
                 </tr>
@@ -72,7 +72,7 @@
             <tbody>
                 {% for e in mes_emprunts %}
                 <tr>
-                    <td>{{ e.date_emprunt|date:"d/m/Y" }}</td>
+                    <td>{{ e.date_emprunt|date:"d/m/Y" }}</small></td>
                     <td>{{ e.produit.nom }}</small></td>
                     <td>{{ e.quantite|floatformat:0 }} {{ e.produit.unite_mesure }}</small></td>
                     <td>{{ e.montant_rembourse|floatformat:0 }}</small></td>
@@ -93,7 +93,7 @@
     </div>
 </div>
 
-<!-- Mes revenus des ventes (avec bouton PDF) -->
+<!-- Mes revenus des ventes -->
 <div class="card">
     <div class="card-header">
         <h3><i class="fas fa-chart-line"></i> Mes revenus des ventes</h3>
@@ -106,7 +106,6 @@
                     <th>Produit</th>
                     <th>Quantité apportée</th>
                     <th>Montant net (FCFA)</th>
-                    <th>Reçu</th>
                 </tr>
             </thead>
             <tbody>
@@ -116,27 +115,85 @@
                     <td>{{ rep.ligne_vente.produit.nom }}</small></td>
                     <td>{{ rep.quantite_apportee|floatformat:0 }} {{ rep.ligne_vente.produit.unite_mesure }}</small></td>
                     <td class="text-success fw-bold">{{ rep.montant_net|floatformat:0 }}</small></td>
-                    <td>
-                        <a href="{% url 'coop:recu_membre' rep.id %}" class="btn btn-sm btn-outline" target="_blank" title="Télécharger le reçu">
-                            <i class="fas fa-file-pdf"></i>
-                        </a>
-                     </small></td>
                 </tr>
                 {% empty %}
-                <tr><td colspan="5" class="text-center">Aucun revenu enregistré</small></td>
+                <td><td colspan="4" class="text-center">Aucun revenu enregistré</small></td>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
-<!-- Actions -->
+<!-- Mes cotisations -->
 <div class="card">
     <div class="card-header">
-        <h3><i class="fas fa-cog"></i> Actions</h3>
+        <h3><i class="fas fa-hand-holding-usd"></i> Mes cotisations</h3>
     </div>
-    <div class="card-body">
-        <a href="{% url 'coop:editer_profil_agriculteur' %}" class="btn btn-primary">Modifier mon profil</a>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Période</th>
+                    <th>Montant</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cotisation in mes_cotisations %}
+                <tr>
+                    <td>{{ cotisation.date_paiement|date:"d/m/Y" }}</small></td>
+                    <td>{{ cotisation.periode }}</small></td>
+                    <td>{{ cotisation.montant|floatformat:0 }} FCFA</small></td>
+                    <td>
+                        {% if cotisation.statut == 'A_JOUR' %}
+                            <span class="badge-success">À jour</span>
+                        {% else %}
+                            <span class="badge-warning">En retard</span>
+                        {% endif %}
+                     </small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">Aucune cotisation enregistrée</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
+
+<!-- Mes dividendes -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-gift"></i> Mes dividendes annuels</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Exercice</th>
+                    <th>Capital détenu</th>
+                    <th>Dividende perçu</th>
+                    <th>Date distribution</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dividende in mes_dividendes %}
+                <tr>
+                    <td>{{ dividende.exercice }}</small></td>
+                    <td>{{ dividende.montant_capital_detenu|floatformat:0 }} FCFA</small></td>
+                    <td class="text-success fw-bold">{{ dividende.montant_dividende|floatformat:0 }} FCFA</small></td>
+                    <td>{{ dividende.date_distribution|date:"d/m/Y" }}</small></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">Aucun dividende distribué</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
 {% endblock %}

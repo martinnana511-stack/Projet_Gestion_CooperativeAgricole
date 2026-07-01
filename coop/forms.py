@@ -181,7 +181,6 @@ class VenteGroupeeForm(forms.ModelForm):
 class LigneVenteGroupeeForm(forms.ModelForm):
     class Meta:
         model = LigneVenteGroupee
-        # CORRECTION : Utilisation du nom exact du champ défini dans ton modèle ventes.py
         fields = ['produit', 'prix_unitaire_vente', 'quantite_totale_vendue']
         widgets = {
             'produit': forms.Select(attrs={'class': 'form-select'}),
@@ -208,7 +207,6 @@ class AchatForm(forms.ModelForm):
 
     class Meta:
         model = Achat
-        # CORRECTION : Ajout de 'entrepot' dans la liste des champs validés
         fields = ['produit', 'entrepot', 'quantite', 'prix_unitaire', 'fournisseur', 'numero_facture_fournisseur', 'date_achat']
         widgets = {
             'produit': forms.Select(attrs={'class': 'form-select'}),

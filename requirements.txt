@@ -1,0 +1,8 @@
+# Framework principal
+Django>=4.2,<5.0
+
+# Génération de PDF (factures, bons de réception)
+xhtml2pdf>=0.2.0
+
+# Pour PostgreSQL (optionnel)
+# psycopg2-binary>=2.9.0

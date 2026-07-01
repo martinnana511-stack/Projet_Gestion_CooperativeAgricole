@@ -28,7 +28,6 @@
             <ul class="nav-links">
                 <li><a href="{% url 'coop:accueil_public' %}" class="{% if request.resolver_match.url_name == 'accueil_public' %}active{% endif %}">Accueil</a></li>
                 <li><a href="{% url 'coop:produits_public' %}" class="{% if request.resolver_match.url_name == 'produits_public' %}active{% endif %}">Catalogue</a></li>
-                <li><a href="#">À propos</a></li>
                 <li><a href="{% url 'coop:inscription_public' %}" class="{% if request.resolver_match.url_name == 'inscription_public' %}active{% endif %}">Devenir membre</a></li>
             </ul>
             <div class="nav-buttons">
@@ -76,7 +75,7 @@
                 <div>
                     <h4>Contact</h4>
                     <p><i class="fas fa-phone"></i> +226 56 90 08 86</p>
-                    <p><i class="fas fa-envelope"></i> contact@agri coop.bf</p>
+                    <p><i class="fas fa-envelope"></i> contact@agricoop.bf</p>
                 </div>
             </div>
             <div class="footer-bottom">

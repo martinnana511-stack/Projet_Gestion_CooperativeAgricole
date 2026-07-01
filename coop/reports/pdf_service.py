@@ -1,6 +1,6 @@
 """
 Service de génération de PDF à partir de templates HTML.
-Utilise xhtml2pdf pour la conversion.
+On utilise xhtml2pdf pour la conversion.
 """
 from io import BytesIO
 from django.template.loader import get_template
@@ -10,7 +10,7 @@ from xhtml2pdf import pisa
 
 def generer_pdf(template_path, context, filename="document.pdf"):
     """
-    Génère un PDF à partir d'un template HTML.
+    Géneration d'un PDF à partir d'un template HTML.
     
     Args:
         template_path (str): Chemin du template (ex: 'coop/pdf/facture_vente.html')

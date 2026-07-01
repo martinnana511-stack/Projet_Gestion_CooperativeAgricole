@@ -6,7 +6,7 @@ class Emprunt(models.Model):
     STATUT_CHOICES = [('EN_COURS', 'En cours'), ('REMBOURSE', 'Remboursé'), ('EN_RETARD', 'En retard')]
     membre = models.ForeignKey('coop.Membre', on_delete=models.CASCADE, related_name='emprunts', limit_choices_to={'statut': 'VALIDE'})
     produit = models.ForeignKey('coop.Produit', on_delete=models.CASCADE)
-    quantite = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('1.00'))])
+    quantite = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     prix_unitaire_emprunt = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal('1.00'))])
     montant_rembourse = models.DecimalField(max_digits=12, decimal_places=2, default=0, validators=[MinValueValidator(Decimal('0.00'))])
     statut = models.CharField(max_length=10, choices=STATUT_CHOICES, default='EN_COURS')

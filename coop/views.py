@@ -10,7 +10,7 @@ from datetime import datetime
 from coop.models.membres import Membre, Cotisation
 from coop.models.exploitation import Entrepot, Produit, Campagne, Production, MouvementStock
 from coop.models.emprunts import Emprunt, RemboursementEmprunt
-from coop.models.ventes import VenteGroupee, RepartitionMembre, DividendeAnnuel
+from coop.models.ventes import VenteGroupee, RepartitionMembre, DividendeAnnuel, LigneVenteGroupee
 from coop.models.finance import Achat, Transaction
 from coop.models.configuration import ParametreCoop
 
@@ -18,7 +18,7 @@ from coop.services.membre_service import (
     valider_membre, rejeter_membre, get_dette_membre,
     modifier_profil_membre, resilier_adhesion_membre
 )
-from coop.services.stock_service import stock_disponible, obtenir_alertes_stock, creer_mouvement
+from coop.services.stock_service import stock_disponible, obtenir_alertes_stock, creer_mouvement,valider_et_payer_achat
 from coop.services.emprunt_service import octroyer_emprunt
 from coop.services.vente_service import effectuer_vente_groupee
 from coop.services.compta_service import (
@@ -116,7 +116,6 @@ def dashboard_admin(request):
         'nb_produits': Produit.objects.filter(actif=True).count(),
         'alertes_stock': obtenir_alertes_stock(),
         'resume_finance': resume_financier(),
-        # CORRIGÉ : campagne_id peut être None si aucune campagne active
         'compta_coop_campagne': obtenir_bilan_comptable_coop(campagne_id=campagne_id) if campagne_id else {},
         'exercices_dividendes': exercices_dividendes,
         'annee_courante': annee_courante,
@@ -162,22 +161,14 @@ def dashboard_membre(request):
     context = {
         'membre': membre,
         'dette': get_dette_membre(membre),
-        'mes_productions': Production.objects.filter(
-            membre=membre
-        ).order_by('-date_production')[:10],
-        'mes_emprunts': Emprunt.objects.filter(
-            membre=membre
-        ).order_by('-date_emprunt'),
-        'mes_cotisations': Cotisation.objects.filter(
-            membre=membre
-        ).order_by('-date_paiement')[:5],
-        # CORRIGÉ : filtre via ligne_vente__vente_groupee (nouveau modèle)
-        'mes_repartitions': RepartitionMembre.objects.filter(
-            membre=membre
-        ).select_related('ligne_vente__produit').order_by('-date_calcul')[:5],
+        'mes_productions': Production.objects.filter(membre=membre).order_by('-date_production')[:10],
+        'mes_emprunts': Emprunt.objects.filter(membre=membre).order_by('-date_emprunt'),
+        'mes_cotisations': Cotisation.objects.filter(membre=membre).order_by('-date_paiement')[:5],
+        # on filtre via ligne_vente__vente_groupee
+        'mes_repartitions': RepartitionMembre.objects.filter(membre=membre).select_related('ligne_vente__produit').order_by('-date_calcul')[:5],
+        'mes_dividendes': DividendeAnnuel.objects.filter(membre=membre).order_by('-exercice')
     }
     return render(request, 'coop/dashboards/membre.html', context)
-
 
 # ============================================================
 # MEMBRES — réservé DG
@@ -334,8 +325,8 @@ def liste_cotisations(request):
 def ajouter_cotisation(request):
     """
     Enregistre une cotisation et génère automatiquement
-    la Transaction RECETTE correspondante dans le grand livre.
-    Réservé au Trésorier.
+    la Transaction RECETTE correspondante.
+    Cette partie est réservée au Trésorier.
     """
     if _get_role(request.user) != 'TRESORIER':
         messages.error(request, "Accès réservé au Trésorier.")
@@ -358,7 +349,7 @@ def ajouter_cotisation(request):
                 date_paiement=date_paiement
             )
 
-            # Écriture comptable automatique — le trésorier ne saisit pas la transaction manuellement
+            # Ecriture comptable automatique : le trésorier ne saisit pas la transaction manuellement
             creer_transaction(
                 type_transaction='RECETTE',
                 categorie='COTISATION',
@@ -440,7 +431,7 @@ def desactiver_produit(request, pk):
     
     produit = get_object_or_404(Produit, pk=pk)
     
-    # Vérifier si le stock est à zéro
+    # On vérifie si le stock est à zéro
     stock = stock_disponible(produit)
     if stock > 0:
         messages.error(request, f"Impossible de désactiver {produit.nom}. Stock restant : {stock} {produit.unite_mesure}.")
@@ -520,6 +511,32 @@ def ajouter_entrepot(request):
 
     return render(request, 'coop/exploitation/form_entrepot.html')
 
+@login_required
+def stock_par_entrepot(request, pk):
+    """Affiche les produits dans un entrepôt spécifique."""
+    if _get_role(request.user) not in ['DG', 'GESTIONNAIRE']:
+        messages.error(request, "Accès non autorisé.")
+        return redirect('coop:accueil_public')
+    
+    entrepot = get_object_or_404(Entrepot, pk=pk)
+    
+    # On récupère tous les produits avec leur stock dans cet entrepôt
+    produits = Produit.objects.filter(actif=True)
+    stocks = []
+    for produit in produits:
+        stock = stock_disponible(produit, entrepot)
+        if stock > 0 or True:  # Afficher même si stock = 0
+            stocks.append({
+                'produit': produit,
+                'quantite': stock,
+                'unite': produit.unite_mesure
+            })
+    
+    context = {
+        'entrepot': entrepot,
+        'stocks': stocks,
+    }
+    return render(request, 'coop/exploitation/stock_entrepot.html', context)
 
 # ============================================================
 # MOUVEMENTS DE STOCK — réservé Gestionnaire
@@ -537,47 +554,6 @@ def liste_mouvements(request):
         'produit', 'entrepot'
     ).order_by('-date_mouvement')
     return render(request, 'coop/exploitation/liste_mouvements.html', {'mouvements': mouvements})
-
-
-@login_required
-def ajouter_mouvement(request):
-    """Enregistre un mouvement de stock manuel. Réservé au Gestionnaire."""
-    if _get_role(request.user) != 'GESTIONNAIRE':
-        messages.error(request, "Accès réservé au Gestionnaire de Stock.")
-        return redirect('coop:accueil_public')
-
-    if request.method == 'POST':
-        produit = get_object_or_404(Produit, id=request.POST.get('produit_id'))
-        entrepot = get_object_or_404(Entrepot, id=request.POST.get('entrepot_id'))
-
-        membre = None
-        membre_id = request.POST.get('membre_id')
-        if membre_id:
-            membre = get_object_or_404(Membre, id=membre_id)
-
-        try:
-            creer_mouvement(
-                produit=produit,
-                entrepot=entrepot,
-                type_mouvement=request.POST.get('type_mouvement'),
-                motif=request.POST.get('motif'),
-                quantite=Decimal(request.POST.get('quantite')),
-                date_mouvement=request.POST.get('date_mouvement'),
-                membre=membre,
-                commentaire=request.POST.get('commentaire', '')
-            )
-            messages.success(request, "Mouvement enregistré avec succès.")
-        except ValidationError as e:
-            messages.error(request, str(e))
-
-        return redirect('coop:liste_mouvements')
-
-    context = {
-        'produits': Produit.objects.filter(actif=True),
-        'entrepots': Entrepot.objects.filter(actif=True),
-        'membres': Membre.objects.filter(statut='VALIDE', actif=True),
-    }
-    return render(request, 'coop/exploitation/form_mouvement.html', context)
 
 
 # ============================================================
@@ -697,7 +673,7 @@ def ajouter_emprunt(request):
             return redirect('coop:liste_emprunts')
 
         try:
-            # Échéance par défaut : 6 mois
+            # Echéance par défaut : 6 mois
             date_echeance = timezone.now().date() + timezone.timedelta(days=180)
 
             octroyer_emprunt(
@@ -705,6 +681,7 @@ def ajouter_emprunt(request):
                 produit=produit,
                 entrepot=entrepot,
                 quantite=Decimal(request.POST.get('quantite')),
+                prix_unitaire = Decimal(request.POST.get('prix_unitaire')),
                 date_echeance=date_echeance
             )
             messages.success(request, f"Emprunt octroyé avec succès à {membre}.")
@@ -759,7 +736,6 @@ def rembourser_emprunt(request, emprunt_id):
                 return redirect('coop:rembourser_emprunt', emprunt_id=emprunt.id)
 
             # Historique du remboursement
-            # CORRIGÉ : champ montant_rembourse (pas montant)
             RemboursementEmprunt.objects.create(
                 emprunt=emprunt,
                 montant_rembourse=montant,
@@ -790,7 +766,7 @@ def rembourser_emprunt(request, emprunt_id):
 
 @login_required
 def liste_ventes(request):
-    """Liste toutes les ventes groupées. Accessible au DG, Trésorier et Gestionnaire."""
+    """Liste de toutes les ventes groupées. Section accessible au DG, Trésorier et Gestionnaire."""
     role = _get_role(request.user)
     if role not in ['DG', 'TRESORIER', 'GESTIONNAIRE']:
         messages.error(request, "Accès non autorisé.")
@@ -799,12 +775,11 @@ def liste_ventes(request):
     ventes = VenteGroupee.objects.select_related('campagne').order_by('-date_vente')
     return render(request, 'coop/ventes/liste.html', {'ventes': ventes})
 
-
 @login_required
 def creer_vente(request):
     """
     Crée une VenteGroupee en statut BROUILLON avec ses lignes produits.
-    Réservé au Gestionnaire — il prépare le dossier, le trésorier le valide.
+    Réservé au Gestionnaire.
     """
     if _get_role(request.user) != 'GESTIONNAIRE':
         messages.error(request, "Accès réservé au Gestionnaire de Stock.")
@@ -812,22 +787,40 @@ def creer_vente(request):
 
     if request.method == 'POST':
         campagne = get_object_or_404(Campagne, id=request.POST.get('campagne_id'))
-
+        
+        # Créer la vente
         vente = VenteGroupee.objects.create(
             campagne=campagne,
             acheteur=request.POST.get('acheteur'),
             date_vente=request.POST.get('date_vente'),
+            telephone_acheteur=request.POST.get('telephone_acheteur', ''),
             statut='BROUILLON'
         )
-        messages.success(request, f"Vente groupée N°{vente.id} créée en brouillon.")
-        return redirect('coop:detail_vente', pk=vente.pk)
+        
+        # On ajoute les produits
+        produits_ids = request.POST.getlist('produits')
+        quantites = request.POST.getlist('quantites')
+        prix = request.POST.getlist('prix')
+        
+        for i, produit_id in enumerate(produits_ids):
+            if produit_id and quantites[i] and prix[i]:
+                produit = get_object_or_404(Produit, id=produit_id)
+                LigneVenteGroupee.objects.create(
+                    vente_groupee=vente,
+                    produit=produit,
+                    quantite_totale_vendue=Decimal(quantites[i]),
+                    prix_unitaire_vente=Decimal(prix[i]),
+                    statut='EN_ATTENTE'
+                )
+        
+        messages.success(request, f"Vente groupée N°{vente.id} créée avec {len(produits_ids)} produit(s).")
+        return redirect('coop:detail_vente', pk=vente.pk)  # ← detail (pas detail_vente)
 
     context = {
         'campagnes': Campagne.objects.filter(actif=True),
         'produits': Produit.objects.filter(type_produit='RECOLTE', actif=True),
     }
     return render(request, 'coop/ventes/form.html', context)
-
 
 @login_required
 def detail_vente(request, pk):
@@ -843,7 +836,7 @@ def detail_vente(request, pk):
     vente = get_object_or_404(VenteGroupee, pk=pk)
     lignes = vente.lignes.select_related('produit').all()
 
-    # CORRIGÉ : RepartitionMembre liée à ligne_vente, pas à vente_groupee
+    # On fait la répartition en fonction des membres concernés
     repartitions = RepartitionMembre.objects.filter(
         ligne_vente__vente_groupee=vente
     ).select_related('membre', 'ligne_vente__produit').order_by('membre__nom')
@@ -852,6 +845,7 @@ def detail_vente(request, pk):
         'vente': vente,
         'lignes': lignes,
         'repartitions': repartitions,
+        'produits': Produit.objects.filter(type_produit='RECOLTE', actif=True),
     }
     return render(request, 'coop/ventes/detail.html', context)
 
@@ -879,6 +873,37 @@ def realiser_vente(request, pk):
 
     return redirect('coop:detail_vente', pk=pk)
 
+@login_required
+def ajouter_ligne_vente(request, vente_id):
+    """
+    Ajoute une ligne de produit à une vente groupée en BROUILLON.
+    Réservé au Gestionnaire.
+    """
+    if _get_role(request.user) != 'GESTIONNAIRE':
+        messages.error(request, "Accès réservé au Gestionnaire.")
+        return redirect('coop:liste_ventes')
+    
+    vente = get_object_or_404(VenteGroupee, id=vente_id)
+    
+    if vente.statut != 'BROUILLON':
+        messages.error(request, "Impossible d'ajouter des produits à une vente déjà réalisée.")
+        return redirect('coop:detail_vente', pk=vente.id)
+    
+    if request.method == 'POST':
+        produit = get_object_or_404(Produit, id=request.POST.get('produit_id'))
+        quantite = Decimal(request.POST.get('quantite'))
+        prix_unitaire = Decimal(request.POST.get('prix_unitaire'))
+        
+        LigneVenteGroupee.objects.create(
+            vente_groupee=vente,
+            produit=produit,
+            quantite_totale_vendue=quantite,
+            prix_unitaire_vente=prix_unitaire,
+            statut='EN_ATTENTE'
+        )
+        messages.success(request, f"Produit {produit.nom} ajouté à la vente.")
+    
+    return redirect('coop:detail_vente', pk=vente.id)
 
 # ============================================================
 # FINANCE — réservé Trésorier
@@ -925,8 +950,8 @@ def ajouter_transaction(request):
             messages.success(request, "Transaction ajoutée avec succès.")
             return redirect('coop:liste_transactions')
 
-        except Exception as e:  # ← Capture TOUTES les exceptions
-            messages.error(request, f"ERREUR: {type(e).__name__} - {e}")  # ← Affiche l'erreur réelle
+        except Exception as e:  # capture de toutes les exceptions
+            messages.error(request, f"ERREUR: {type(e).__name__} - {e}")  # affichage de l'erreur
             return redirect('coop:ajouter_transaction')
     
     return render(request, 'coop/finance/form.html')
@@ -969,6 +994,7 @@ def ajouter_achat(request):
                 quantite=Decimal(request.POST.get('quantite')),
                 prix_unitaire=Decimal(request.POST.get('prix_unitaire')),
                 fournisseur=request.POST.get('fournisseur'),
+                telephone_fournisseur=request.POST.get('telephone_fournisseur', ''),
                 numero_facture_fournisseur=request.POST.get('numero_facture', ''),
                 date_achat=request.POST.get('date_achat'),
                 statut='ENREGISTRE'
@@ -994,7 +1020,6 @@ def valider_achat(request, achat_id):
     Valide un ordre d'achat : vérifie la trésorerie, génère l'entrée stock
     et l'écriture DEPENSE. Réservé au Trésorier.
     """
-    from coop.services.stock_service import valider_et_payer_achat
 
     if _get_role(request.user) != 'TRESORIER':
         messages.error(request, "Seul le Trésorier peut valider les achats.")
@@ -1019,13 +1044,13 @@ def valider_achat(request, achat_id):
 @login_required
 def cloturer_exercice(request):
     """
-    Calcule et enregistre les dividendes annuels pour tous les membres cotisants.
-    Génère aussi la Transaction DEPENSE correspondante dans le grand livre.
+    On Calcule et enregistre les dividendes annuelles pour tous les membres cotisants. On
+    génère aussi la transaction  correspondante.
     Réservé au Trésorier.
     """
-    if _get_role(request.user) != 'TRESORIER':
-        messages.error(request, "Accès réservé au Trésorier.")
-        return redirect('coop:dashboard_tresorier')
+    if _get_role(request.user) != 'DG':
+        messages.error(request, "Accès réservé au Directeur.")
+        return redirect('coop:dashboard_admin')
 
     annee_courante = str(timezone.now().year)
 
@@ -1042,7 +1067,6 @@ def cloturer_exercice(request):
             resultat = calculer_dividendes_annuels(exercice, pourcentage)
 
             if resultat['success']:
-                # Écriture comptable de la distribution
                 creer_transaction(
                     type_transaction='DEPENSE',
                     categorie='AUTRE',
@@ -1091,7 +1115,7 @@ def liste_dividendes(request):
 
 @login_required
 def supprimer_dividendes_exercice(request, exercice):
-    """Supprime tous les dividendes d'un exercice. Réservé au Trésorier."""
+    """Cette fonction supprime toutes les dividendes d'un exercice. Réservé au Trésorier."""
     if _get_role(request.user) != 'TRESORIER':
         messages.error(request, "Action réservée au Trésorier.")
         return redirect('coop:liste_dividendes')
@@ -1110,7 +1134,7 @@ def supprimer_dividendes_exercice(request, exercice):
 @login_required
 def generer_facture_vente(request, pk):
     """
-    Génère le PDF de la facture de vente pour l'acheteur.
+    Géneration du PDF de la facture de vente pour l'acheteur.
     Accessible au Trésorier et au DG.
     La vente doit être en statut REALISE — on ne facture pas un brouillon.
     """
@@ -1123,7 +1147,7 @@ def generer_facture_vente(request, pk):
     lignes = vente.lignes.select_related('produit').all()
     coop = ParametreCoop.get()
 
-    # Calcul du total général toutes lignes confondues
+    # Calcul du total général de toutes lignes confondues
     total_general = sum(ligne.montant_total_ligne for ligne in lignes)
 
     context = {
@@ -1139,9 +1163,9 @@ def generer_facture_vente(request, pk):
 @login_required
 def generer_bon_achat(request, achat_id):
     """
-    Génère le PDF du bon de réception fournisseur.
+    Géneration du PDF du bon de réception fournisseur.
     Accessible au Trésorier et au Gestionnaire.
-    L'achat doit être VALIDE — on ne génère pas de bon pour un ordre non traité.
+    L'achat doit être validé — on ne génère pas de bon pour un ordre non traité.
     """
     role = _get_role(request.user)
     if role not in ['DG', 'TRESORIER', 'GESTIONNAIRE']:
@@ -1182,8 +1206,6 @@ def generer_rapport_financier(request):
     # Calcul du résumé
     recettes = transactions.filter(type_transaction='RECETTE').aggregate(total=Sum('montant'))['total'] or Decimal('0')
     depenses = transactions.filter(type_transaction='DEPENSE').aggregate(total=Sum('montant'))['total'] or Decimal('0')
-    
-    # 🔽 AJOUTE CES DEUX LIGNES 🔽
     recettes_par_categorie = transactions.filter(type_transaction='RECETTE').values('categorie').annotate(total=Sum('montant')).order_by('-total')
     depenses_par_categorie = transactions.filter(type_transaction='DEPENSE').values('categorie').annotate(total=Sum('montant')).order_by('-total')
     

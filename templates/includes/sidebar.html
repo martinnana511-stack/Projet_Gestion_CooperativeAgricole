@@ -11,25 +11,33 @@
     <nav class="sidebar-nav">
         {% if user.is_authenticated %}
             
+            <!-- ==================== DG ==================== -->
             {% if user.profil.role == 'DG' %}
                 <div class="nav-section">Tableau de bord</div>
                 <a href="{% url 'coop:dashboard_admin' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_admin' %}active{% endif %}">
                     <i class="fas fa-chart-line"></i> <span>Dashboard</span>
                 </a>
+                
                 <div class="nav-section">Gestion</div>
                 <a href="{% url 'coop:liste_membres' %}" class="nav-item">
                     <i class="fas fa-users"></i> <span>Membres</span>
                 </a>
                 <a href="{% url 'coop:liste_ventes' %}" class="nav-item">
-                    <i class="fas fa-chart-bar"></i> <span>Ventes</span>
+                    <i class="fas fa-chart-bar"></i> <span>Ventes groupées</span>
                 </a>
                 <a href="{% url 'coop:liste_produits' %}" class="nav-item">
                     <i class="fas fa-boxes"></i> <span>Produits</span>
                 </a>
-                <!-- 🔽 AJOUT ACHATS POUR DG 🔽 -->
+                
+                <div class="nav-section">Achats & Emprunts</div>
                 <a href="{% url 'coop:liste_achats' %}" class="nav-item">
                     <i class="fas fa-shopping-cart"></i> <span>Achats</span>
                 </a>
+
+                <a href="{% url 'coop:liste_emprunts' %}" class="nav-item">   <!-- ← AJOUTE CETTE LIGNE -->
+                    <i class="fas fa-hand-holding-usd"></i> <span>Emprunts</span>
+                </a>
+
                 <div class="nav-section">Finances</div>
                 <a href="{% url 'coop:liste_transactions' %}" class="nav-item">
                     <i class="fas fa-money-bill-wave"></i> <span>Transactions</span>
@@ -37,12 +45,14 @@
                 <a href="{% url 'coop:liste_dividendes' %}" class="nav-item">
                     <i class="fas fa-gift"></i> <span>Dividendes</span>
                 </a>
-                
+            
+            <!-- ==================== TRÉSORIER ==================== -->
             {% elif user.profil.role == 'TRESORIER' %}
                 <div class="nav-section">Tableau de bord</div>
                 <a href="{% url 'coop:dashboard_tresorier' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_tresorier' %}active{% endif %}">
                     <i class="fas fa-chart-line"></i> <span>Dashboard</span>
                 </a>
+                
                 <div class="nav-section">Trésorerie</div>
                 <a href="{% url 'coop:liste_transactions' %}" class="nav-item">
                     <i class="fas fa-receipt"></i> <span>Transactions</span>
@@ -56,53 +66,50 @@
                 <a href="{% url 'coop:liste_emprunts' %}" class="nav-item">
                     <i class="fas fa-coins"></i> <span>Emprunts</span>
                 </a>
-                <!-- 🔽 AJOUT ACHATS POUR TRÉSORIER 🔽 -->
-                <a href="{% url 'coop:liste_achats' %}" class="nav-item">
-                    <i class="fas fa-shopping-cart"></i> <span>Achats</span>
-                </a>
-
+                
                 <div class="nav-section">Ventes</div>
                 <a href="{% url 'coop:liste_ventes' %}" class="nav-item">
                     <i class="fas fa-chart-bar"></i> <span>Ventes groupées</span>
-                    {% if ventes_en_attente > 0 %}
-                    <span class="badge">{{ ventes_en_attente }}</span>
-                    {% endif %}
                 </a>
 
+                <div class="nav-section">Achats</div>                        <!-- ← AJOUTE -->
+                <a href="{% url 'coop:liste_achats' %}" class="nav-item">    <!-- ← AJOUTE -->
+                    <i class="fas fa-shopping-cart"></i> <span>Achats</span>   <!-- ← AJOUTE -->
+                </a>                                                      
                 <div class="nav-section">Rapports</div>
                 <a href="{% url 'coop:liste_dividendes' %}" class="nav-item">
                     <i class="fas fa-gift"></i> <span>Dividendes</span>
                 </a>
-                
+            
+            <!-- ==================== GESTIONNAIRE ==================== -->
             {% elif user.profil.role == 'GESTIONNAIRE' %}
                 <div class="nav-section">Tableau de bord</div>
                 <a href="{% url 'coop:dashboard_gestionnaire' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_gestionnaire' %}active{% endif %}">
                     <i class="fas fa-chart-line"></i> <span>Dashboard</span>
                 </a>
+                
                 <div class="nav-section">Stock</div>
                 <a href="{% url 'coop:liste_produits' %}" class="nav-item">
                     <i class="fas fa-boxes"></i> <span>Produits</span>
                 </a>
-                <a href="{% url 'coop:liste_mouvements' %}" class="nav-item">
-                    <i class="fas fa-exchange-alt"></i> <span>Mouvements</span>
-                </a>
-
-                <div class="nav-section">Ventes</div>
-                <a href="{% url 'coop:liste_ventes' %}" class="nav-item">
-                    <i class="fas fa-chart-bar"></i> <span>Ventes groupées</span>
-                </a>
                 <a href="{% url 'coop:liste_entrepots' %}" class="nav-item">
                     <i class="fas fa-warehouse"></i> <span>Entrepôts</span>
                 </a>
-                <!-- 🔽 AJOUT ACHATS POUR GESTIONNAIRE 🔽 -->
+                
+                <div class="nav-section">Ventes & Achats</div>
+                <a href="{% url 'coop:liste_ventes' %}" class="nav-item">
+                    <i class="fas fa-chart-bar"></i> <span>Ventes groupées</span>
+                </a>
                 <a href="{% url 'coop:liste_achats' %}" class="nav-item">
                     <i class="fas fa-shopping-cart"></i> <span>Achats</span>
                 </a>
+                
                 <div class="nav-section">Production</div>
                 <a href="{% url 'coop:liste_productions' %}" class="nav-item">
                     <i class="fas fa-tractor"></i> <span>Récoltes</span>
                 </a>
-                
+            
+            <!-- ==================== MEMBRE ==================== -->
             {% elif user.membre %}
                 <div class="nav-section">Mon espace</div>
                 <a href="{% url 'coop:dashboard_membre' %}" class="nav-item {% if request.resolver_match.url_name == 'dashboard_membre' %}active{% endif %}">
@@ -111,10 +118,13 @@
                 <a href="{% url 'coop:editer_profil_agriculteur' %}" class="nav-item">
                     <i class="fas fa-user-edit"></i> <span>Mon profil</span>
                 </a>
+                <a href="{% url 'accounts:changer_mot_de_passe' %}" class="nav-item">
+                    <i class="fas fa-key"></i> <span>Changer mot de passe</span>
+                </a>
             {% endif %}
-            
+                     
         {% else %}
-            <!-- Menu pour les utilisateurs non connectés (page publique) -->
+            <!-- Menu pour les utilisateurs non connectés (pages publiques) -->
             <a href="{% url 'coop:accueil_public' %}" class="nav-item">
                 <i class="fas fa-home"></i> <span>Accueil</span>
             </a>

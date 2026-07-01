@@ -27,13 +27,6 @@ class Achat(models.Model):
         choices=STATUT_CHOICES,
         default='ENREGISTRE'
     )
-    transaction = models.OneToOneField(
-    'coop.Transaction',
-    on_delete=models.SET_NULL,
-    null=True,
-    blank=True,
-    related_name='achat_lie'
-    )
     
     class Meta:
         verbose_name = "Achat"
@@ -69,7 +62,20 @@ class Transaction(models.Model):
     description = models.TextField(blank=True)
     date_transaction = models.DateField()
     created_at = models.DateTimeField(auto_now_add=True)
-    
+    vente = models.OneToOneField(
+        'coop.VenteGroupee',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='transaction'
+    )
+    achat = models.OneToOneField(
+        'coop.Achat',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='transaction'
+    )
     class Meta:
         verbose_name = "Transaction"
         verbose_name_plural = "Transactions"

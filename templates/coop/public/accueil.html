@@ -33,30 +33,39 @@
         </div>
     </div>
 </section>
-
+<!-- Produits mis en avant -->
 <section class="products-section">
     <div class="container">
         <h2>Nos produits</h2>
         <div class="products-grid">
             {% for produit in produits_highlight %}
             <div class="product-card">
-                <i class="fas fa-apple-alt"></i>
+                <!-- Choix de l'icône selon le type de produit -->
+                {% if 'arachide' in produit.nom|lower or 'mais' in produit.nom|lower or 'ble' in produit.nom|lower %}
+                    <i class="fas fa-seedling"></i>
+                {% elif 'cacao' in produit.nom|lower or 'cafe' in produit.nom|lower %}
+                    <i class="fas fa-mug-hot"></i>
+                {% elif 'mangue' in produit.nom|lower or 'ananas' in produit.nom|lower %}
+                    <i class="fas fa-apple-alt"></i>
+                {% else %}
+                    <i class="fas fa-seedling"></i>
+                {% endif %}
                 <h3>{{ produit.nom }}</h3>
                 <p>{{ produit.unite_mesure }}</p>
             </div>
             {% empty %}
             <div class="product-card">
                 <i class="fas fa-seedling"></i>
-                <h3>Arachides</h3>
+                <h3>Maïs</h3>
                 <p>Qualité premium</p>
             </div>
             <div class="product-card">
                 <i class="fas fa-seedling"></i>
-                <h3>Sésame</h3>
+                <h3>Arachides</h3>
                 <p>Bio</p>
             </div>
             <div class="product-card">
-                <i class="fas fa-seedling"></i>
+                <i class="fas fa-mug-hot"></i>
                 <h3>Cacao</h3>
                 <p>Label équitable</p>
             </div>

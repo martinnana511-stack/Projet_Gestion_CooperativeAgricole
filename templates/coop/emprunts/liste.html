@@ -26,6 +26,24 @@
     </div>
 </div>
 
+<!-- Filtres -->
+<div class="card">
+    <div class="card-header">
+        <h3><i class="fas fa-filter"></i> Filtres</h3>
+    </div>
+    <div class="card-body">
+        <div class="flex gap-2" style="flex-wrap: wrap;">
+            <input type="text" id="searchEmprunt" placeholder="Rechercher un membre..." class="form-control" style="width: 250px;">
+            <select id="statutFilter" class="form-control" style="width: 150px;">
+                <option value="all">Tous statuts</option>
+                <option value="EN_COURS">En cours</option>
+                <option value="REMBOURSE">Remboursé</option>
+                <option value="EN_RETARD">En retard</option>
+            </select>
+        </div>
+    </div>
+</div>
+
 <!-- Actions rapides -->
 {% if user.profil.role == 'DG' %}
 <div class="card">
@@ -96,24 +114,6 @@
                 {% endfor %}
             </tbody>
         </table>
-    </div>
-</div>
-
-<!-- Filtres -->
-<div class="card">
-    <div class="card-header">
-        <h3><i class="fas fa-filter"></i> Filtres</h3>
-    </div>
-    <div class="card-body">
-        <div class="flex gap-2" style="flex-wrap: wrap;">
-            <input type="text" id="searchEmprunt" placeholder="Rechercher un membre..." class="form-control" style="width: 250px;">
-            <select id="statutFilter" class="form-control" style="width: 150px;">
-                <option value="all">Tous statuts</option>
-                <option value="EN_COURS">En cours</option>
-                <option value="REMBOURSE">Remboursé</option>
-                <option value="EN_RETARD">En retard</option>
-            </select>
-        </div>
     </div>
 </div>
 

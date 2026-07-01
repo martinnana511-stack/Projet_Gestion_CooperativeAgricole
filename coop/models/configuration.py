@@ -38,7 +38,7 @@ class ParametreCoop(models.Model):
         verbose_name = "Paramètre de la coopérative"
 
     def __str__(self):
-        return f"Taux commission : {self.taux_commission}%"
+        return f"Taux de commission : {self.taux_commission}%"
 
     @classmethod
     def get(cls):

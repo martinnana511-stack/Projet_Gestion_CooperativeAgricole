@@ -3,32 +3,156 @@
 
 {% block title %}Enregistrer une récolte - AgriCoop{% endblock %}
 
-{% block page_title %}Nouvelle récolte{% endblock %}
-{% block page_subtitle %}Enregistrez la pesée d'un membre{% endblock %}
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 550px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .form-title {
+        text-align: center;
+        margin-bottom: 28px;
+    }
+    .form-title h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 6px;
+    }
+    .form-title p {
+        font-size: 0.85rem;
+        color: #6c757d;
+    }
+    .form-group {
+        margin-bottom: 22px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #1a1a2e;
+    }
+    .form-group label .required {
+        color: #dc3545;
+    }
+    .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        font-family: inherit;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #2c7a4d;
+        box-shadow: 0 0 0 3px rgba(44, 122, 77, 0.1);
+    }
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        cursor: pointer;
+    }
+    .alert-info {
+        background-color: #eef6fc;
+        border-left: 4px solid #2c7a4d;
+        padding: 14px 18px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        font-size: 0.85rem;
+        color: #1a1a2e;
+    }
+    .alert-info i {
+        color: #2c7a4d;
+        margin-right: 8px;
+    }
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid #e9ecef;
+    }
+    .btn-outline {
+        background: transparent;
+        border: 1.5px solid #e9ecef;
+        padding: 10px 24px;
+        border-radius: 30px;
+        text-decoration: none;
+        color: #6c757d;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    .btn-outline:hover {
+        border-color: #2c7a4d;
+        color: #2c7a4d;
+    }
+    .btn-primary {
+        background: #2c7a4d;
+        color: white;
+        padding: 10px 28px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    .btn-primary:hover {
+        background: #1e5a38;
+        transform: translateY(-1px);
+    }
+    @media (max-width: 480px) {
+        .form-container {
+            margin: 16px;
+            padding: 24px;
+        }
+        .form-actions {
+            flex-direction: column;
+        }
+        .btn-outline, .btn-primary {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="form-container" style="max-width: 500px; margin: 0 auto;">
-    <div class="alert-info" style="margin-bottom: 20px; padding: 12px; background: #dbeafe; border-radius: 8px;">
-        <i class="fas fa-info-circle"></i> La récolte sera automatiquement ajoutée au stock de l'entrepôt des récoltes.
+<div class="form-container">
+    <div class="form-title">
+        <h2>🌾 Nouvelle récolte</h2>
+        <p>Enregistrez la pesée d'un membre agriculteur</p>
     </div>
-    
+
+    <div class="alert-info">
+        <i class="fas fa-boxes"></i> La récolte sera automatiquement ajoutée au stock de l'entrepôt.
+    </div>
+
     <form method="post">
         {% csrf_token %}
         
         <div class="form-group">
-            <label>Membre <span class="text-danger">*</span></label>
+            <label>Membre <span class="required">*</span></label>
             <select name="membre_id" class="form-control" required>
-                <option value="">Sélectionner</option>
+                <option value="">Sélectionner un membre</option>
                 {% for membre in membres %}
-                <option value="{{ membre.id }}">{{ membre.nom }} {{ membre.prenom }} - {{ membre.telephone }}</option>
+                <option value="{{ membre.id }}">{{ membre.nom }} {{ membre.prenom }} — {{ membre.telephone }}</option>
                 {% endfor %}
             </select>
         </div>
         
         <div class="form-group">
-            <label>Produit <span class="text-danger">*</span></label>
+            <label>Produit <span class="required">*</span></label>
             <select name="produit_id" class="form-control" required>
-                <option value="">Sélectionner</option>
+                <option value="">Sélectionner un produit</option>
                 {% for produit in produits %}
                 <option value="{{ produit.id }}">{{ produit.nom }} ({{ produit.unite_mesure }})</option>
                 {% endfor %}
@@ -36,9 +160,9 @@
         </div>
         
         <div class="form-group">
-            <label>Campagne <span class="text-danger">*</span></label>
+            <label>Campagne <span class="required">*</span></label>
             <select name="campagne_id" class="form-control" required>
-                <option value="">Sélectionner</option>
+                <option value="">Sélectionner une campagne</option>
                 {% for campagne in campagnes %}
                 <option value="{{ campagne.id }}">{{ campagne.nom }}</option>
                 {% endfor %}
@@ -46,18 +170,18 @@
         </div>
         
         <div class="form-group">
-            <label>Quantité <span class="text-danger">*</span></label>
-            <input type="number" name="quantite" class="form-control" step="0.01" min="1" placeholder="Ex: 100" required>
+            <label>Quantité <span class="required">*</span></label>
+            <input type="number" name="quantite" class="form-control" step="0.01" min="1" placeholder="Exemple : 150" required>
         </div>
         
         <div class="form-group">
-            <label>Date de la récolte <span class="text-danger">*</span></label>
+            <label>Date de la récolte <span class="required">*</span></label>
             <input type="date" name="date_production" class="form-control" value="{% now 'Y-m-d' %}" required>
         </div>
         
-        <div class="flex gap-2" style="justify-content: flex-end;">
-            <a href="{% url 'coop:liste_productions' %}" class="btn btn-outline">Annuler</a>
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <div class="form-actions">
+            <a href="{% url 'coop:liste_productions' %}" class="btn-outline">Annuler</a>
+            <button type="submit" class="btn-primary">Enregistrer la récolte</button>
         </div>
     </form>
 </div>
